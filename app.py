@@ -2570,8 +2570,8 @@ def admin_add_app():
             download_url = "local_apk:" + filename
             file_size = f"{size / (1024 * 1024):.2f} MB"
 
-        elif not download_url.startswith("https://"):
-            flash("Upload an APK or provide a valid HTTPS download URL.", "warning")
+        elif download_url and not download_url.startswith("https://"):
+            flash("Download URL must start with https://", "warning")
             return redirect(url_for("admin_add_app"))
 
         icon_saved_path = None
