@@ -236,6 +236,9 @@ def init_db():
                 "ALTER TABLE products ADD COLUMN IF NOT EXISTS owner_id BIGINT"
             )
             conn.execute(
+                "ALTER TABLE apps ADD COLUMN IF NOT EXISTS owner_admin_id BIGINT"
+            )
+            conn.execute(
                 "ALTER TABLE products ADD COLUMN IF NOT EXISTS images TEXT NOT NULL DEFAULT '[]'"
             )
             conn.execute(
