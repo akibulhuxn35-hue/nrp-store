@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Edit App | NRP Store{% endblock %}
+
+{% block content %}
+<style>
+.edit-app-wrap{max-width:700px;margin:25px auto;padding:15px 5px}
+.edit-app-box{background:white;border:1px solid #e5eaf0;border-radius:17px;padding:22px}
+.edit-app-box h2{margin-top:0;color:#102a43}
+.app-field{margin-bottom:16px}
+.app-field label{display:block;font-weight:600;font-size:13px;margin-bottom:7px}
+.app-field input,.app-field textarea,.app-field select{
+ width:100%;box-sizing:border-box;padding:12px;
+ border:1px solid #dce4ec;border-radius:9px;font:inherit
+}
+.app-field textarea{min-height:110px;resize:vertical}
+.submit-app{width:100%;padding:14px;background:#16834a;color:white;border:0;border-radius:10px;font-weight:bold;font-size:15px}
+.cancel-app{display:block;text-align:center;margin-top:15px;color:#52677c;text-decoration:none}
+.upload-note{font-size:12px;color:#718096;margin-top:6px}
+.current-file{font-size:12px;color:#16834a;margin-top:6px;overflow-wrap:anywhere}
+</style>
+
+<div class="edit-app-wrap">
+<div class="edit-app-box">
+<h2>Edit App</h2>
+
+<form method="POST" enctype="multipart/form-data">
+
+<div class="app-field">
+<label>App Name *</label>
+<input name="name" required value="{{ app_item.name }}">
+</div>
+
+<div class="app-field">
+<label>Description</label>
+<textarea name="description">{{ app_item.description }}</textarea>
+</div>
+
+<div class="app-field">
+<label>Category</label>
+<select name="category">
+{% for category in ['Tools','Education','Entertainment','Productivity','Photography','Games','Communication','Other'] %}
+<option value="{{ category }}" {% if app_item.category == category %}selected{% endif %}>{{ category }}</option>
+{% endfor %}
+{% if app_item.category not in ['Tools','Education','Entertainment','Productivity','Photography','Games','Communication','Other'] %}
+<option value="{{ app_item.category }}" selected>{{ app_item.category }}</option>
+{% endif %}
+</select>
+</div>
+
+<div class="app-field">
+<label>Version</label>
+<input name="version" value="{{ app_item.version }}">
+</div>
+
+<div class="app-field">
+<label>Package Name</label>
+<input name="package_name" value="{{ app_item.package_name }}">
+</div>
+
+<div class="app-field">
+<label>Current App Logo</label>
+{% if app_item.icon_url and app_item.icon_url.startswith('local_icon:') %}
+<img src="{{ url_for('app_icon_file', filename=app_item.icon_url[11:]) }}" alt="Current icon" style="width:65px;height:65px;object-fit:cover;border-radius:12px">
+{% elif app_item.icon_url %}
+<img src="{{ app_item.icon_url }}" alt="Current icon" style="width:65px;height:65px;object-fit:cover;border-radius:12px">
+{% else %}
+<div class="upload-note">No logo added.</div>
+{% endif %}
+</div>
+
+<div class="app-field">
+<label>Replace App Logo (Optional)</label>
+<input name="icon_file" type="file" accept="image/png,image/jpeg,image/webp">
+<div class="upload-note">Leave blank to keep current logo. PNG, JPG or WEBP · Maximum 5 MB.</div>
+</div>
+
+<div class="app-field">
+<label>New External Icon URL (Optional)</label>
+<input name="icon_url" type="url" placeholder="Leave blank to keep current logo">
+</div>
+
+<div class="app-field">
+<label>New APK File (Optional)</label>
+<input name="apk_file" type="file" accept=".apk,application/vnd.android.package-archive">
+<div class="upload-note">Leave blank to keep current APK. APK only · Maximum 200 MB.</div>
+</div>
+
+<div class="app-field">
+<label>New External Download URL (Optional)</label>
+<input name="download_url" type="url" placeholder="Leave blank to keep current download link">
+<div class="current-file">
+Current: {% if app_item.download_url.startswith('local_apk:') %}Uploaded APK ({{ app_item.file_size or 'Size unknown' }}){% else %}External download link{% endif %}
+</div>
+<div class="upload-note">Upload a new APK OR enter a new HTTPS URL. Leave both blank to keep the current download.</div>
+</div>
+
+<button class="submit-app" type="submit">Update App</button>
+</form>
+
+<a class="cancel-app" href="{{ url_for('admin_apps') }}">Cancel</a>
+</div>
+</div>
+{% endblock %}

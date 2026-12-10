@@ -12,6 +12,7 @@
 .app-row-info{flex:1;min-width:0}
 .app-row-info h3{margin:0 0 5px;font-size:16px}
 .app-row-info p{margin:0;color:#718096;font-size:12px}
+.edit-btn{background:#1769aa;color:white;text-decoration:none;padding:10px 16px;border-radius:9px;font-weight:bold;font-size:13px;white-space:nowrap}
 .empty{background:white;padding:25px;border-radius:12px;text-align:center;color:#718096}
 </style>
 
@@ -24,15 +25,22 @@
 {% if apps %}
 {% for item in apps %}
 <div class="app-row">
-{% if item.icon_url %}
+
+{% if item.icon_url and item.icon_url.startswith('local_icon:') %}
+<img class="admin-icon" src="{{ url_for('app_icon_file', filename=item.icon_url[11:]) }}" alt="{{ item.name }}">
+{% elif item.icon_url %}
 <img class="admin-icon" src="{{ item.icon_url }}" alt="{{ item.name }}">
 {% else %}
 <div class="admin-icon"></div>
 {% endif %}
+
 <div class="app-row-info">
 <h3>{{ item.name }}</h3>
 <p>{{ item.category }} · Version {{ item.version }}</p>
 </div>
+
+<a class="edit-btn" href="{{ url_for('admin_edit_app', app_id=item.id) }}">Edit</a>
+
 </div>
 {% endfor %}
 {% else %}

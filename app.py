@@ -71,6 +71,9 @@ class PostgresDB:
     def commit(self):
         self.conn.commit()
 
+    def rollback(self):
+        self.conn.rollback()
+
     def close(self):
         self.conn.close()
 
@@ -2634,6 +2637,138 @@ def admin_add_app():
 
     return render_template("admin_add_app.html")
 
+
+
+
+@app.route("/admin/apps/<int:app_id>/edit", methods=["GET", "POST"])
+@admin_required
+def admin_edit_app(app_id):
+    item = db().execute(
+        "SELECT * FROM apps WHERE id=?",
+        (app_id,)
+    ).fetchone()
+
+    if item is None:
+        abort(404)
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        description = request.form.get("description", "").strip()
+        category = request.form.get("category", "Tools").strip()
+        version = request.form.get("version", "1.0").strip()
+        package_name = request.form.get("package_name", "").strip()
+        icon_url = item["icon_url"] or ""
+        download_url = item["download_url"] or ""
+        file_size = item["file_size"] or ""
+
+        apk = request.files.get("apk_file")
+        icon_file = request.files.get("icon_file")
+        new_files = []
+
+        if not name:
+            flash("App name is required.", "warning")
+            return render_template("admin_edit_app.html", app_item=item)
+
+        try:
+            new_download_url = request.form.get("download_url", "").strip()
+
+            if new_download_url:
+                if not new_download_url.startswith("https://"):
+                    raise ValueError("Download URL must start with https://")
+                download_url = new_download_url
+                file_size = ""
+
+            if apk and apk.filename:
+                if not apk.filename.lower().endswith(".apk"):
+                    raise ValueError("Please upload an APK file only.")
+
+                folder = os.path.join(app.instance_path, "app_uploads")
+                os.makedirs(folder, exist_ok=True)
+                filename = secrets.token_hex(20) + ".apk"
+                saved_path = os.path.join(folder, filename)
+                apk.save(saved_path)
+                new_files.append(saved_path)
+
+                size = os.path.getsize(saved_path)
+                if size == 0 or size > 200 * 1024 * 1024:
+                    raise ValueError("APK must be between 1 byte and 200 MB.")
+
+                try:
+                    with zipfile.ZipFile(saved_path, "r") as archive:
+                        if "AndroidManifest.xml" not in archive.namelist():
+                            raise ValueError("Invalid APK file.")
+                except zipfile.BadZipFile:
+                    raise ValueError("Invalid APK file.")
+
+                download_url = "local_apk:" + filename
+                file_size = f"{size / (1024 * 1024):.2f} MB"
+
+            if icon_file and icon_file.filename:
+                ext = Path(icon_file.filename).suffix.lower()
+                allowed = {".png", ".jpg", ".jpeg", ".webp"}
+                if ext not in allowed:
+                    raise ValueError("Logo must be PNG, JPG or WEBP.")
+
+                folder = os.path.join(app.instance_path, "app_icons")
+                os.makedirs(folder, exist_ok=True)
+                filename = secrets.token_hex(20) + ext
+                saved_path = os.path.join(folder, filename)
+                icon_file.save(saved_path)
+                new_files.append(saved_path)
+
+                with open(saved_path, "rb") as image:
+                    header = image.read(12)
+
+                valid_image = (
+                    (ext == ".png" and header.startswith(b"\x89PNG\r\n\x1a\n")) or
+                    (ext in {".jpg", ".jpeg"} and header.startswith(b"\xff\xd8\xff")) or
+                    (ext == ".webp" and header.startswith(b"RIFF") and header[8:12] == b"WEBP")
+                )
+                size = os.path.getsize(saved_path)
+                if not valid_image or size == 0 or size > 5 * 1024 * 1024:
+                    raise ValueError("Invalid logo or image larger than 5 MB.")
+
+                icon_url = "local_icon:" + filename
+            else:
+                new_icon_url = request.form.get("icon_url", "").strip()
+                if new_icon_url:
+                    if not new_icon_url.startswith("https://"):
+                        raise ValueError("Icon URL must start with https://")
+                    icon_url = new_icon_url
+
+            db().execute(
+                """UPDATE apps
+                   SET name=?, description=?, category=?, version=?,
+                       package_name=?, icon_url=?, download_url=?, file_size=?
+                   WHERE id=?""",
+                (name, description, category, version, package_name,
+                 icon_url, download_url, file_size, app_id)
+            )
+            db().commit()
+
+            flash("App updated successfully.", "success")
+            return redirect(url_for("admin_apps"))
+
+        except ValueError as error:
+            db().rollback()
+            for path in new_files:
+                if os.path.exists(path):
+                    os.remove(path)
+            flash(str(error), "warning")
+        except Exception:
+            db().rollback()
+            for path in new_files:
+                if os.path.exists(path):
+                    os.remove(path)
+            app.logger.exception("App update failed")
+            flash("App could not be updated. Please try again.", "warning")
+
+        item = db().execute(
+            "SELECT * FROM apps WHERE id=?",
+            (app_id,)
+        ).fetchone()
+
+    return render_template("admin_edit_app.html", app_item=item)
 
 
 @app.route("/apps/icon/<filename>")
