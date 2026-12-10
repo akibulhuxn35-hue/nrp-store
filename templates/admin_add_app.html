@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Add New App | NRP Store{% endblock %}
+
+{% block content %}
+<style>
+.add-app-wrap{max-width:700px;margin:25px auto;padding:15px 5px}
+.add-app-box{background:white;border:1px solid #e5eaf0;border-radius:17px;padding:22px}
+.add-app-box h2{margin-top:0;color:#102a43}
+.app-field{margin-bottom:16px}
+.app-field label{display:block;font-weight:600;font-size:13px;margin-bottom:7px}
+.app-field input,.app-field textarea,.app-field select{
+ width:100%;box-sizing:border-box;padding:12px;
+ border:1px solid #dce4ec;border-radius:9px;font:inherit
+}
+.app-field textarea{min-height:110px;resize:vertical}
+.submit-app{width:100%;padding:14px;background:#16834a;color:white;border:0;border-radius:10px;font-weight:bold;font-size:15px}
+.cancel-app{display:block;text-align:center;margin-top:15px;color:#52677c;text-decoration:none}
+.upload-note{font-size:12px;color:#718096;margin-top:6px}
+</style>
+
+<div class="add-app-wrap">
+<div class="add-app-box">
+<h2>Add New App</h2>
+
+<form method="POST" enctype="multipart/form-data">
+
+<div class="app-field">
+<label>App Name *</label>
+<input name="name" required placeholder="Example: My App">
+</div>
+
+<div class="app-field">
+<label>Description</label>
+<textarea name="description" placeholder="Describe this app..."></textarea>
+</div>
+
+<div class="app-field">
+<label>Category</label>
+<select name="category">
+<option>Tools</option>
+<option>Education</option>
+<option>Entertainment</option>
+<option>Productivity</option>
+<option>Photography</option>
+<option>Games</option>
+<option>Communication</option>
+<option>Other</option>
+</select>
+</div>
+
+<div class="app-field">
+<label>Version</label>
+<input name="version" value="1.0">
+</div>
+
+<div class="app-field">
+<label>Package Name</label>
+<input name="package_name" placeholder="com.example.app">
+</div>
+
+<div class="app-field">
+<label>Choose App Logo from Gallery</label>
+<input name="icon_file" type="file" accept="image/png,image/jpeg,image/webp">
+<div class="upload-note">Select PNG, JPG or WEBP image · Maximum size 5 MB</div>
+</div>
+
+<div class="app-field">
+<label>Upload APK File</label>
+<input name="apk_file" type="file" accept=".apk,application/vnd.android.package-archive">
+<div class="upload-note">APK only · Maximum size 200 MB</div>
+</div>
+
+<div class="app-field">
+<label>Or External Download URL (HTTPS)</label>
+<input name="download_url" type="url" placeholder="https://example.com/app.apk">
+<div class="upload-note">Use this if you are not uploading an APK file.</div>
+</div>
+
+<button class="submit-app" type="submit">Save App</button>
+</form>
+
+<a class="cancel-app" href="{{ url_for('admin_apps') }}">Cancel</a>
+</div>
+</div>
+{% endblock %}

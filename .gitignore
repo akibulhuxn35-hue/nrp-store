@@ -23,3 +23,20 @@ backup_design/
 
 # Local backup copies
 *-backup
+
+/instance/app_uploads/
+
+# NRP local uploads and database
+/instance/
+*.db
+*.db-*
+
+# Local patch and backup scripts
+app_before_*.py
+add_*.py
+fix_*.py
+update_*.py
+change_*.py
+increase_*.py
+templates/*before*
+admin_add_app_before_apk.html

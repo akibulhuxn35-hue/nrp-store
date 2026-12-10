@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}NRP Apps Store{% endblock %}
+
+{% block content %}
+<style>
+.apps-wrap{max-width:1100px;margin:auto;padding:15px 5px 90px}
+.apps-hero{background:linear-gradient(120deg,#e7f2ff,#f1f8ff);padding:25px;border-radius:18px;margin-bottom:22px}
+.apps-hero h1{margin:0 0 8px;color:#102a43;font-size:27px}
+.apps-hero p{color:#52677c;margin:0}
+.apps-search{display:flex;gap:8px;margin-top:18px}
+.apps-search input{flex:1;min-width:0;padding:13px;border:1px solid #dce4ec;border-radius:10px;font-size:15px}
+.apps-search button{background:#1675d1;color:white;border:0;border-radius:10px;padding:0 18px;font-weight:bold}
+.apps-cats{display:flex;gap:9px;overflow-x:auto;padding:5px 0 18px}
+.apps-cats a{white-space:nowrap;text-decoration:none;background:#edf3f8;color:#24415d;padding:9px 15px;border-radius:22px;font-size:13px}
+.apps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:13px}
+.app-card{background:white;border:1px solid #e6ebf0;border-radius:15px;padding:14px;text-decoration:none;color:#172b42;box-shadow:0 3px 12px #00000008}
+.app-icon{width:60px;height:60px;object-fit:cover;border-radius:14px;background:#edf2f7}
+.app-card h3{font-size:15px;margin:10px 0 5px}
+.app-card p{font-size:12px;color:#718096;margin:0}
+.app-version{font-size:11px;color:#16834a;margin-top:9px}
+.no-apps{background:white;padding:25px;border-radius:12px;color:#718096;text-align:center}
+</style>
+
+<div class="apps-wrap">
+<section class="apps-hero">
+<h1>Discover Apps</h1>
+<p>Explore useful Android apps at NRP Store.</p>
+<form class="apps-search" method="GET">
+<input type="search" name="q" value="{{ q }}" placeholder="Search apps...">
+<button type="submit">Search</button>
+</form>
+</section>
+
+<h3>Categories</h3>
+<div class="apps-cats">
+<a href="{{ url_for('apps_home') }}">All Apps</a>
+{% for item in categories %}
+<a href="{{ url_for('apps_home', category=item.category) }}">{{ item.category }}</a>
+{% endfor %}
+</div>
+
+<h3>Available Apps</h3>
+{% if apps %}
+<div class="apps-grid">
+{% for item in apps %}
+<a class="app-card" href="{{ url_for('app_details', app_id=item.id) }}">
+{% if item.icon_url and item.icon_url.startswith('local_icon:') %}
+<img class="app-icon" src="{{ url_for('app_icon_file', filename=item.icon_url[11:]) }}" alt="{{ item.name }} icon">
+{% elif item.icon_url %}
+<img class="app-icon" src="{{ item.icon_url }}" alt="{{ item.name }} icon">
+{% else %}
+<div class="app-icon"></div>
+{% endif %}
+<h3>{{ item.name }}</h3>
+<p>{{ item.category }}</p>
+<div class="app-version">Version {{ item.version }}</div>
+</a>
+{% endfor %}
+</div>
+{% else %}
+<div class="no-apps">No apps found. Please check again later.</div>
+{% endif %}
+</div>
+{% endblock %}

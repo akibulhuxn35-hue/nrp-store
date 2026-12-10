@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ 'Create Account' if mode=='register' else 'Login' }} — NRP STORE{% endblock %}
+{% block title %}{{ 'Create Account' if mode=='register' else ('Admin Login' if mode=='admin_login' else 'Login') }} — NRP STORE{% endblock %}
 {% block content %}
 <style>
 .auth-page{min-height:78vh;background:#f1f5fb;padding:35px 16px;display:grid;place-items:center}
@@ -29,14 +29,14 @@
  <div class="auth-shell">
   <section class="auth-promo">
    <img src="{{ url_for('static', filename='images/nrp-logo.png') }}" alt="NRP STORE">
-   <h2>Shopping made simple.</h2>
-   <p>Discover great products, enjoy a smooth shopping experience and get more from every order.</p>
-   <div class="auth-benefit">✓ Easy account access<br>✓ Track your orders<br>✓ Shop with confidence</div>
+   <h2>{{ 'Administrator access.' if mode=='admin_login' else 'Discover Android apps.' }}</h2>
+   <p>Explore Android apps, discover useful tools and find apps in one place.</p>
+   <div class="auth-benefit">✓ Android apps marketplace<br>✓ Browse and discover apps<br>✓ NRP STORE administration</div>
   </section>
   <section class="auth-panel">
    <div class="auth-brand">NRP <span>STORE</span></div>
-   <h1>{{ 'Create your account' if mode=='register' else 'Welcome back!' }}</h1>
-   <p class="auth-sub">{{ 'Join NRP STORE and start shopping.' if mode=='register' else 'Sign in to continue your shopping journey.' }}</p>
+   <h1>{{ 'Create your account' if mode=='register' else ('Admin access' if mode=='admin_login' else 'Welcome back!') }}</h1>
+   <p class="auth-sub">{{ 'Admin sign in only. Authorized access required.' if mode=='admin_login' else ('Join NRP STORE.' if mode=='register' else 'Sign in to continue.') }}</p>
    <form method="post" class="stack-form">
     {% if mode=='register' %}
     <label>Full name</label>
@@ -46,10 +46,10 @@
     <input name="email" type="email" placeholder="Enter your email" required autocomplete="email">
     <label>Password</label>
     <input name="password" type="password" {% if mode=="register" %}minlength="8"{% endif %} placeholder="Enter your password" required autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}">
-    <button type="submit" class="auth-submit">{{ 'CREATE ACCOUNT' if mode=='register' else 'LOGIN SECURELY' }} →</button>
+    <button type="submit" class="auth-submit">{{ 'CREATE ACCOUNT' if mode=='register' else ('ADMIN LOGIN' if mode=='admin_login' else 'LOGIN SECURELY') }} →</button>
    </form>
 
-   {% if mode != 'register' and google_client_id %}
+   {% if mode == 'login' and google_client_id %}
    <div style="text-align:center;margin-top:22px">
     <div style="color:#8793a5;font-size:12px;margin-bottom:14px">OR CONTINUE WITH</div>
     <div id="google-signin" style="display:flex;justify-content:center"></div>
@@ -117,14 +117,16 @@
    });
    </script>
    {% endif %}
-   {% if mode != 'register' %}
+   {% if mode == 'login' %}
    <div class="auth-forgot"><a href="{{ url_for('forgot_password') }}">Forgot Password?</a></div>
    {% endif %}
+   {% if mode == 'register' or mode == 'login' %}
    <div class="auth-switch">
     {% if mode=='register' %}Already have an account? <a href="{{ url_for('login') }}">Login</a>
     {% else %}New to NRP STORE? <a href="{{ url_for('register') }}">Create account</a>{% endif %}
    </div>
-   <div class="auth-note">Your shopping journey starts here. © NRP STORE</div>
+   {% endif %}
+   <div class="auth-note">{{ "Authorized administrators only." if mode=="admin_login" else "NRP STORE ©" }}</div>
   </section>
  </div>
 </div>

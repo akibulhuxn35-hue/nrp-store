@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Manage Apps | NRP Store{% endblock %}
+
+{% block content %}
+<style>
+.admin-apps{max-width:1000px;margin:25px auto;padding:15px 5px 100px}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.admin-head h2{margin:0;color:#102a43}
+.add-btn{background:#16834a;color:white;text-decoration:none;padding:12px 17px;border-radius:10px;font-weight:bold}
+.app-row{display:flex;align-items:center;gap:14px;background:white;border:1px solid #e6ebf0;border-radius:13px;padding:14px;margin-bottom:12px}
+.admin-icon{width:55px;height:55px;object-fit:cover;border-radius:12px;background:#edf2f7}
+.app-row-info{flex:1;min-width:0}
+.app-row-info h3{margin:0 0 5px;font-size:16px}
+.app-row-info p{margin:0;color:#718096;font-size:12px}
+.empty{background:white;padding:25px;border-radius:12px;text-align:center;color:#718096}
+</style>
+
+<div class="admin-apps">
+<div class="admin-head">
+<h2>Manage Apps</h2>
+<a class="add-btn" href="{{ url_for('admin_add_app') }}">+ Add New App</a>
+</div>
+
+{% if apps %}
+{% for item in apps %}
+<div class="app-row">
+{% if item.icon_url %}
+<img class="admin-icon" src="{{ item.icon_url }}" alt="{{ item.name }}">
+{% else %}
+<div class="admin-icon"></div>
+{% endif %}
+<div class="app-row-info">
+<h3>{{ item.name }}</h3>
+<p>{{ item.category }} · Version {{ item.version }}</p>
+</div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty">No apps added yet. Click Add New App to get started.</div>
+{% endif %}
+</div>
+{% endblock %}
