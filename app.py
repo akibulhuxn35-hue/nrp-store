@@ -261,6 +261,38 @@ def init_db():
                     (secrets.token_urlsafe(32), order["id"])
                 )
 
+            # Create the production admin once, using Render environment variables.
+            admin_email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+            admin_password = os.environ.get("ADMIN_PASSWORD", "")
+
+            if bool(admin_email) != bool(admin_password):
+                raise RuntimeError(
+                    "Both ADMIN_EMAIL and ADMIN_PASSWORD must be configured together."
+                )
+
+            if admin_email and admin_password:
+                existing_admin = conn.execute(
+                    "SELECT id, is_admin FROM users WHERE LOWER(email)=%s",
+                    (admin_email,)
+                ).fetchone()
+
+                if existing_admin is None:
+                    admin_name = os.environ.get("ADMIN_NAME", "NRP Store Admin").strip()
+                    password_hash = generate_password_hash(admin_password)
+
+                    conn.execute(
+                        """INSERT INTO users
+                           (name, email, password, is_admin, is_delivery)
+                           VALUES (%s, %s, %s, 1, 0)""",
+                        (admin_name or "NRP Store Admin", admin_email, password_hash)
+                    )
+                    print("Configured admin account created.")
+                elif not bool(existing_admin["is_admin"]):
+                    raise RuntimeError(
+                        "ADMIN_EMAIL already belongs to a non-admin account. "
+                        "Choose a different ADMIN_EMAIL."
+                    )
+
             admin_count = conn.execute(
                 "SELECT COUNT(*) AS admin_count FROM users WHERE is_admin=1"
             ).fetchone()["admin_count"]
