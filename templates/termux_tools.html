@@ -26,7 +26,7 @@
           <small>{{ item.category }}</small>
           <p>{{ item.description }}</p>
           <div class="tool-price">₹{{ "%.2f"|format(item.price) }}</div>
-          <a class="view-btn" href="{{ url_for('termux_tool_details', tool_id=item.id) }}">View Tool</a>
+          <a class="view-btn" href="{{ url_for('termux_tool_details', tool_id=item.id) }}">Buy Tool</a>
         </div>
       {% endfor %}
     </div>
