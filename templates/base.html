@@ -52,6 +52,8 @@ body{
  font-size:21px;
  font-weight:800;
 }
+.brand-text{display:flex;flex-direction:column;gap:2px}
+.owner-name{font-family:Georgia,serif;font-size:11px;font-style:italic;font-weight:600;color:#8055c7;letter-spacing:.4px}
 .brand-logo{
  width:42px;
  height:42px;
@@ -130,7 +132,10 @@ footer small{font-size:12px}
   <img class="brand-logo"
   src="{{ url_for('static', filename='images/nrp-logo.png') }}"
   alt="NRP STORE Logo">
-  <span>NRP STORE</span>
+  <span class="brand-text">
+   <span>NRP STORE</span>
+   <small class="owner-name">𝑨𝒌𝒊𝒃𝒖𝒍 · OWNER</small>
+  </span>
  </a>
 
  <button class="menu-toggle" type="button"
