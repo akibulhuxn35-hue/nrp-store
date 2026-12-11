@@ -46,6 +46,12 @@
 
     <label>PDF Documentation (Maximum 10 MB)</label>
     <input type="file" name="document_file" accept=".pdf,application/pdf">
+
+    <label>OR Paste PDF Documentation Link</label>
+    <input type="url" name="document_link"
+           placeholder="https://example.com/document.pdf"
+           value="{{ item.document_url if item else '' }}">
+
     {% if item and item.document_url %}
       <p><a href="{{ item.document_url }}" target="_blank" rel="noopener">View Current PDF</a></p>
     {% endif %}

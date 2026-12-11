@@ -2891,9 +2891,24 @@ def admin_add_termux_tool():
             flash("Enter valid tool details and price.", "warning")
             return redirect(url_for("admin_add_termux_tool"))
 
+        document_link = request.form.get("document_link", "").strip()
+        parsed_link = urllib.parse.urlparse(document_link)
+
+        if document_link and (
+            parsed_link.scheme != "https"
+            or not parsed_link.netloc
+            or parsed_link.username
+            or parsed_link.password
+        ):
+            flash("Please enter a valid HTTPS PDF link.", "warning")
+            return redirect(url_for("admin_add_termux_tool"))
+
         try:
-            document_url = upload_termux_document(
-                request.files.get("document_file")
+            uploaded = request.files.get("document_file")
+            document_url = (
+                upload_termux_document(uploaded)
+                if uploaded and uploaded.filename
+                else document_link
             ) or ""
         except (ValueError, RuntimeError) as e:
             flash(str(e), "warning")
@@ -2942,7 +2957,19 @@ def admin_edit_termux_tool(tool_id):
             flash("Enter valid tool details and price.", "warning")
             return redirect(url_for("admin_edit_termux_tool", tool_id=tool_id))
 
-        document_url = item["document_url"] or ""
+        document_link = request.form.get("document_link", "").strip()
+        parsed_link = urllib.parse.urlparse(document_link)
+
+        if document_link and (
+            parsed_link.scheme != "https"
+            or not parsed_link.netloc
+            or parsed_link.username
+            or parsed_link.password
+        ):
+            flash("Please enter a valid HTTPS PDF link.", "warning")
+            return redirect(url_for("admin_edit_termux_tool", tool_id=tool_id))
+
+        document_url = document_link or (item["document_url"] or "")
         uploaded_document = request.files.get("document_file")
 
         if uploaded_document and uploaded_document.filename:
