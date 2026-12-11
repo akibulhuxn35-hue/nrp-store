@@ -14,7 +14,7 @@
 <div class="form-wrap">
   <h2>{{ 'Edit Termux Tool' if item else 'Add New Termux Tool' }}</h2>
 
-  <form method="POST">
+  <form method="POST" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <label>Tool Name</label>
     <input name="name" required maxlength="100" value="{{ item.name if item else '' }}" placeholder="Example: Python Setup">
@@ -27,6 +27,12 @@
 
     <label>Price (INR)</label>
     <input type="number" name="price" min="0" step="0.01" required value="{{ item.price if item else '0' }}">
+
+    <label>PDF Documentation (Maximum 10 MB)</label>
+    <input type="file" name="document_file" accept=".pdf,application/pdf">
+    {% if item and item.document_url %}
+      <p><a href="{{ item.document_url }}" target="_blank" rel="noopener">View Current PDF</a></p>
+    {% endif %}
 
     <label>Termux Command</label>
     <textarea name="command" required placeholder="Example: pkg update -y">{{ item.command if item else '' }}</textarea>

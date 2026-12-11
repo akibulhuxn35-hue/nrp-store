@@ -21,6 +21,10 @@
     <p>Category: {{ item.category }}</p>
     <div class="price">₹{{ "%.2f"|format(item.price) }}</div>
 
+    {% if item.document_url %}
+      <p><a href="{{ item.document_url }}" target="_blank" rel="noopener">View / Download PDF Documentation</a></p>
+    {% endif %}
+
     {% if unlocked %}
       <h3>Approved — Command Unlocked</h3>
       <pre class="command" id="toolCommand">{{ item.command }}</pre>
