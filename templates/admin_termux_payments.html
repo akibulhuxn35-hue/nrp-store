@@ -17,35 +17,64 @@
 <div class="pay-wrap">
   <h2>Termux Payment Verification</h2>
 
-  {% if payments %}
-    {% for p in payments %}
-      <div class="pay-card">
-        <h3>{{ p.tool_name }}</h3>
-        <div class="pay-info">
-          Payment ID: {{ p.id }}<br>
-          User ID: {{ p.user_id }}<br>
-          UTR: <strong>{{ p.utr }}</strong><br>
-          Amount: ₹{{ "%.2f"|format(p.price) }}<br>
-          Date: {{ p.created_at }}<br>
-          Status: <span class="status">{{ p.status }}</span>
-        </div>
-
-        {% if p.status == "Pending" %}
-          <div class="pay-actions">
-            <form method="POST" action="{{ url_for('admin_update_termux_payment', payment_id=p.id, action='approve') }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <button class="approve" type="submit">Approve</button>
-            </form>
-            <form method="POST" action="{{ url_for('admin_update_termux_payment', payment_id=p.id, action='reject') }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <button class="reject" type="submit">Reject</button>
-            </form>
-          </div>
-        {% endif %}
+  <h3>Customer Payments</h3>
+  {% for p in payments %}
+    <div class="pay-card">
+      <h3>{{ p.tool_name }}</h3>
+      <div class="pay-info">
+        Payment ID: {{ p.id }}<br>
+        User ID: {{ p.user_id }}<br>
+        UTR: <strong>{{ p.utr }}</strong><br>
+        Amount: ₹{{ "%.2f"|format(p.price) }}<br>
+        Date: {{ p.created_at }}<br>
+        Status: <span class="status">{{ p.status }}</span>
       </div>
-    {% endfor %}
+      {% if p.status == "Pending" %}
+        <div class="pay-actions">
+          <form method="POST" action="{{ url_for('admin_update_termux_payment', payment_id=p.id, action='approve') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="approve">Approve</button>
+          </form>
+          <form method="POST" action="{{ url_for('admin_update_termux_payment', payment_id=p.id, action='reject') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="reject">Reject</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
   {% else %}
-    <p>No payment submissions yet.</p>
-  {% endif %}
+    <p>No customer payments yet.</p>
+  {% endfor %}
+
+  <hr>
+  <h2>Guest Orders</h2>
+
+  {% for p in guest_payments %}
+    <div class="pay-card">
+      <h3>{{ p.tool_name }}</h3>
+      <div class="pay-info">
+        Guest Payment ID: {{ p.id }}<br>
+        Order ID: <strong>{{ p.order_code }}</strong><br>
+        UTR: <strong>{{ p.utr }}</strong><br>
+        Amount: ₹{{ "%.2f"|format(p.price) }}<br>
+        Date: {{ p.created_at }}<br>
+        Status: <span class="status">{{ p.status }}</span>
+      </div>
+      {% if p.status == "Pending" %}
+        <div class="pay-actions">
+          <form method="POST" action="{{ url_for('admin_update_guest_termux_payment', payment_id=p.id, action='approve') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="approve">Approve</button>
+          </form>
+          <form method="POST" action="{{ url_for('admin_update_guest_termux_payment', payment_id=p.id, action='reject') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="reject">Reject</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+  {% else %}
+    <p>No guest orders yet.</p>
+  {% endfor %}
 </div>
 {% endblock %}
