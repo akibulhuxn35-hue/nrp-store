@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Manage Termux Tools | NRP Store{% endblock %}
+
+{% block content %}
+<style>
+.tools-wrap{max-width:1000px;margin:25px auto;padding:15px 5px 100px}
+.tools-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.tools-head h2{margin:0;color:#102a43}
+.add-btn{background:#16834a;color:white;text-decoration:none;padding:12px 17px;border-radius:10px;font-weight:bold}
+.tool-row{display:flex;align-items:center;gap:14px;background:white;border:1px solid #e6ebf0;border-radius:13px;padding:15px;margin-bottom:12px}
+.tool-info{flex:1;min-width:0}
+.tool-info h3{margin:0 0 5px;font-size:16px}
+.tool-info p{margin:0;color:#718096;font-size:13px}
+.tool-actions{display:flex;gap:8px;flex-wrap:wrap}
+.edit-btn,.delete-btn{border:0;color:white;text-decoration:none;padding:9px 13px;border-radius:8px;font-weight:bold;font-size:13px}
+.edit-btn{background:#1769aa}
+.delete-btn{background:#c53030}
+.empty{background:white;padding:25px;border-radius:12px;text-align:center;color:#718096}
+.status{font-size:12px;font-weight:bold}
+</style>
+
+<div class="tools-wrap">
+  <div class="tools-head">
+    <h2>Manage Termux Tools</h2>
+    <a class="add-btn" href="{{ url_for('admin_add_termux_tool') }}">+ Add New Tool</a>
+  </div>
+
+  {% if tools %}
+    {% for item in tools %}
+      <div class="tool-row">
+        <div class="tool-info">
+          <h3>{{ item.name }}</h3>
+          <p>{{ item.category }} · ₹{{ "%.2f"|format(item.price) }}</p>
+          <p>{{ item.description }}</p>
+          <span class="status">
+            {% if item.is_active %}Active{% else %}Inactive{% endif %}
+          </span>
+        </div>
+
+        <div class="tool-actions">
+          <a class="edit-btn" href="{{ url_for('admin_edit_termux_tool', tool_id=item.id) }}">Edit</a>
+          <form method="POST" action="{{ url_for('admin_delete_termux_tool', tool_id=item.id) }}" onsubmit="return confirm('Delete this tool?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="delete-btn" type="submit">Delete</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">No Termux tools added yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

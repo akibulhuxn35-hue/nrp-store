@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Termux Payment Verification | NRP Store{% endblock %}
+
+{% block content %}
+<style>
+.pay-wrap{max-width:1000px;margin:25px auto;padding:15px 5px 80px}
+.pay-card{background:white;border:1px solid #e5eaf0;border-radius:13px;padding:16px;margin-bottom:13px}
+.pay-card h3{margin:0 0 8px;color:#17324d}
+.pay-info{color:#64748b;font-size:14px;line-height:1.8}
+.pay-actions{display:flex;gap:9px;margin-top:12px}
+.pay-actions button{border:0;border-radius:8px;padding:10px 15px;color:white;font-weight:bold}
+.approve{background:#16834a}
+.reject{background:#c53030}
+.status{font-weight:bold}
+</style>
+
+<div class="pay-wrap">
+  <h2>Termux Payment Verification</h2>
+
+  {% if payments %}
+    {% for p in payments %}
+      <div class="pay-card">
+        <h3>{{ p.tool_name }}</h3>
+        <div class="pay-info">
+          Payment ID: {{ p.id }}<br>
+          User ID: {{ p.user_id }}<br>
+          UTR: <strong>{{ p.utr }}</strong><br>
+          Amount: ₹{{ "%.2f"|format(p.price) }}<br>
+          Date: {{ p.created_at }}<br>
+          Status: <span class="status">{{ p.status }}</span>
+        </div>
+
+        {% if p.status == "Pending" %}
+          <div class="pay-actions">
+            <form method="POST" action="{{ url_for('admin_update_termux_payment', payment_id=p.id, action='approve') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="approve" type="submit">Approve</button>
+            </form>
+            <form method="POST" action="{{ url_for('admin_update_termux_payment', payment_id=p.id, action='reject') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="reject" type="submit">Reject</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>No payment submissions yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

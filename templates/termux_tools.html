@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Termux Tools | NRP Store{% endblock %}
+
+{% block content %}
+<style>
+.market{max-width:1000px;margin:25px auto;padding:15px 5px 80px}
+.market h2{color:#102a43}
+.market-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.tool-card{background:white;border:1px solid #e5eaf0;border-radius:15px;padding:18px}
+.tool-card h3{margin:0 0 8px;color:#17324d}
+.tool-card p{color:#718096;font-size:14px;min-height:40px}
+.tool-price{font-size:20px;font-weight:bold;margin:12px 0;color:#16834a}
+.view-btn{display:block;text-align:center;background:#1769aa;color:white;text-decoration:none;padding:11px;border-radius:9px;font-weight:bold}
+.empty{background:white;padding:25px;border-radius:12px;text-align:center;color:#718096}
+</style>
+
+<div class="market">
+  <h2>Termux Tools Marketplace</h2>
+  <p>Useful setup tools and commands for Termux.</p>
+
+  {% if tools %}
+    <div class="market-grid">
+      {% for item in tools %}
+        <div class="tool-card">
+          <h3>{{ item.name }}</h3>
+          <small>{{ item.category }}</small>
+          <p>{{ item.description }}</p>
+          <div class="tool-price">₹{{ "%.2f"|format(item.price) }}</div>
+          <a class="view-btn" href="{{ url_for('termux_tool_details', tool_id=item.id) }}">View Tool</a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">No Termux tools available right now.</div>
+  {% endif %}
+</div>
+{% endblock %}

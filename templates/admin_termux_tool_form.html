@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if item else 'Add' }} Termux Tool | NRP Store{% endblock %}
+
+{% block content %}
+<style>
+.form-wrap{max-width:650px;margin:25px auto;padding:20px;background:white;border-radius:15px}
+.form-wrap h2{margin-top:0;color:#102a43}
+.form-wrap label{display:block;margin:15px 0 6px;font-weight:bold}
+.form-wrap input,.form-wrap textarea,.form-wrap select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d5dce5;border-radius:9px;font-size:15px}
+.form-wrap textarea{min-height:100px}
+.save-btn{margin-top:20px;background:#16834a;color:white;border:0;padding:13px 20px;border-radius:9px;font-weight:bold;width:100%}
+</style>
+
+<div class="form-wrap">
+  <h2>{{ 'Edit Termux Tool' if item else 'Add New Termux Tool' }}</h2>
+
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Tool Name</label>
+    <input name="name" required maxlength="100" value="{{ item.name if item else '' }}" placeholder="Example: Python Setup">
+
+    <label>Description</label>
+    <textarea name="description" placeholder="What does this tool do?">{{ item.description if item else '' }}</textarea>
+
+    <label>Category</label>
+    <input name="category" value="{{ item.category if item else 'General' }}" placeholder="General">
+
+    <label>Price (INR)</label>
+    <input type="number" name="price" min="0" step="0.01" required value="{{ item.price if item else '0' }}">
+
+    <label>Termux Command</label>
+    <textarea name="command" required placeholder="Example: pkg update -y">{{ item.command if item else '' }}</textarea>
+
+    {% if item %}
+      <label>Tool Status</label>
+      <select name="is_active">
+        <option value="1" {% if item.is_active %}selected{% endif %}>Active</option>
+        <option value="0" {% if not item.is_active %}selected{% endif %}>Inactive</option>
+      </select>
+    {% endif %}
+
+    <button class="save-btn" type="submit">Save Tool</button>
+  </form>
+</div>
+{% endblock %}

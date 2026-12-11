@@ -140,9 +140,12 @@ footer small{font-size:12px}
 
  <nav class="navlinks">
   <a href="{{ url_for('apps_home') }}">Apps Home</a>
+  <a href="{{ url_for('termux_tools_home') }}">Termux Tools</a>
 
   {% if current_user and current_user.is_admin %}
   <a href="{{ url_for('admin_apps') }}">Manage Apps</a>
+  <a href="{{ url_for('admin_termux_tools') }}">Manage Termux Tools</a>
+  <a href="{{ url_for('admin_termux_payments') }}">Verify Payments</a>
   <a href="{{ url_for('logout') }}">Logout</a>
   {% endif %}
  </nav>
