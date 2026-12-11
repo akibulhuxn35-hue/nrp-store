@@ -56,6 +56,42 @@ def upload_product_images(files):
     return uploaded
 
 
+def upload_app_icon(icon_file):
+    if not icon_file or not icon_file.filename:
+        return None
+
+    ext = Path(icon_file.filename).suffix.lower()
+    if ext not in {".png", ".jpg", ".jpeg", ".webp"}:
+        raise ValueError("Logo must be PNG, JPG or WEBP.")
+
+    data = icon_file.stream.read(5 * 1024 * 1024 + 1)
+    if not data or len(data) > 5 * 1024 * 1024:
+        raise ValueError("Logo must be between 1 byte and 5 MB.")
+
+    valid_image = (
+        (ext == ".png" and data.startswith(bytes.fromhex("89504E470D0A1A0A"))) or
+        (ext in {".jpg", ".jpeg"} and data.startswith(bytes.fromhex("FFD8FF"))) or
+        (ext == ".webp" and data.startswith(b"RIFF") and data[8:12] == b"WEBP")
+    )
+    if not valid_image:
+        raise ValueError("Invalid logo image.")
+
+    if not os.environ.get("CLOUDINARY_URL"):
+        raise RuntimeError("Cloudinary storage is not configured.")
+
+    result = cloudinary.uploader.upload(
+        io.BytesIO(data),
+        folder="nrp-store/app_icons",
+        resource_type="image"
+    )
+
+    secure_url = result.get("secure_url", "")
+    if not secure_url.startswith("https://"):
+        raise RuntimeError("Cloudinary did not return a secure image URL.")
+
+    return secure_url
+
+
 class PostgresDB:
     def __init__(self, url):
         self.conn = psycopg.connect(url, row_factory=dict_row)
@@ -2577,43 +2613,20 @@ def admin_add_app():
             flash("Download URL must start with https://", "warning")
             return redirect(url_for("admin_add_app"))
 
-        icon_saved_path = None
-
         if icon_file and icon_file.filename:
-            ext = Path(icon_file.filename).suffix.lower()
-            allowed = {".png", ".jpg", ".jpeg", ".webp"}
-
-            if ext not in allowed:
+            try:
+                icon_url = upload_app_icon(icon_file)
+            except ValueError as error:
                 if saved_path and os.path.exists(saved_path):
                     os.remove(saved_path)
-                flash("Please upload PNG, JPG or WEBP logo.", "warning")
+                flash(str(error), "warning")
                 return redirect(url_for("admin_add_app"))
-
-            icon_folder = os.path.join(app.instance_path, "app_icons")
-            os.makedirs(icon_folder, exist_ok=True)
-
-            icon_name = secrets.token_hex(20) + ext
-            icon_saved_path = os.path.join(icon_folder, icon_name)
-            icon_file.save(icon_saved_path)
-
-            icon_size = os.path.getsize(icon_saved_path)
-            with open(icon_saved_path, "rb") as image:
-                header = image.read(12)
-
-            valid_image = (
-                (ext == ".png" and header.startswith(b"\x89PNG\r\n\x1a\n")) or
-                (ext in {".jpg", ".jpeg"} and header.startswith(b"\xff\xd8\xff")) or
-                (ext == ".webp" and header.startswith(b"RIFF") and header[8:12] == b"WEBP")
-            )
-
-            if not valid_image or icon_size == 0 or icon_size > 5 * 1024 * 1024:
-                os.remove(icon_saved_path)
+            except Exception:
                 if saved_path and os.path.exists(saved_path):
                     os.remove(saved_path)
-                flash("Invalid logo or image larger than 5 MB.", "warning")
+                app.logger.exception("App logo upload failed")
+                flash("Logo upload failed. Please try again.", "warning")
                 return redirect(url_for("admin_add_app"))
-
-            icon_url = "local_icon:" + icon_name
 
         try:
             conn = db()
@@ -2628,7 +2641,7 @@ def admin_add_app():
             )
             conn.commit()
         except Exception:
-            for cleanup_path in (saved_path, icon_saved_path):
+            for cleanup_path in (saved_path,):
                 if cleanup_path and os.path.exists(cleanup_path):
                     os.remove(cleanup_path)
             app.logger.exception("App upload failed")
@@ -2707,31 +2720,7 @@ def admin_edit_app(app_id):
                 file_size = f"{size / (1024 * 1024):.2f} MB"
 
             if icon_file and icon_file.filename:
-                ext = Path(icon_file.filename).suffix.lower()
-                allowed = {".png", ".jpg", ".jpeg", ".webp"}
-                if ext not in allowed:
-                    raise ValueError("Logo must be PNG, JPG or WEBP.")
-
-                folder = os.path.join(app.instance_path, "app_icons")
-                os.makedirs(folder, exist_ok=True)
-                filename = secrets.token_hex(20) + ext
-                saved_path = os.path.join(folder, filename)
-                icon_file.save(saved_path)
-                new_files.append(saved_path)
-
-                with open(saved_path, "rb") as image:
-                    header = image.read(12)
-
-                valid_image = (
-                    (ext == ".png" and header.startswith(b"\x89PNG\r\n\x1a\n")) or
-                    (ext in {".jpg", ".jpeg"} and header.startswith(b"\xff\xd8\xff")) or
-                    (ext == ".webp" and header.startswith(b"RIFF") and header[8:12] == b"WEBP")
-                )
-                size = os.path.getsize(saved_path)
-                if not valid_image or size == 0 or size > 5 * 1024 * 1024:
-                    raise ValueError("Invalid logo or image larger than 5 MB.")
-
-                icon_url = "local_icon:" + filename
+                icon_url = upload_app_icon(icon_file)
             else:
                 new_icon_url = request.form.get("icon_url", "").strip()
                 if new_icon_url:
