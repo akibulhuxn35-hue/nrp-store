@@ -3,64 +3,320 @@
 
 {% block content %}
 <style>
-.detail-wrap{max-width:650px;margin:25px auto;padding:15px 5px 80px}
-.detail-card{background:white;border:1px solid #e5eaf0;border-radius:15px;padding:20px}
-.detail-card h2{margin-top:0;color:#17324d}
-.price{font-size:24px;font-weight:bold;color:#16834a}
-.qr{display:block;width:220px;max-width:100%;margin:15px auto;border-radius:12px}
-.field{width:100%;box-sizing:border-box;padding:13px;border:1px solid #d5dce5;border-radius:9px;margin:8px 0}
-.action{display:block;width:100%;box-sizing:border-box;background:#1769aa;color:white;border:0;border-radius:9px;padding:13px;font-weight:bold;margin-top:12px;text-align:center}
-.notice{background:#fff8e6;padding:12px;border-radius:9px;color:#795500;margin:15px 0}
-.order{background:#edf5ff;padding:12px;border-radius:9px;margin:15px 0;overflow-wrap:anywhere}
-.command{background:#172033;color:#d7fbe8;padding:15px;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tool-premium {
+    max-width: 720px;
+    margin: 25px auto 70px;
+    padding: 14px;
+    color: #edf0ff;
+}
+.tool-premium .tool-panel {
+    background: linear-gradient(145deg,#21183b,#11182c 75%);
+    border: 1px solid #423365;
+    border-radius: 25px;
+    padding: 24px;
+    box-shadow: 0 16px 45px rgba(25,12,55,.22);
+}
+.tool-premium .tool-back {
+    display: inline-block;
+    color: #c1a6ff;
+    text-decoration: none;
+    font-weight: 700;
+    margin-bottom: 17px;
+}
+.tool-premium .tool-label {
+    display: inline-block;
+    background: #38265c;
+    border: 1px solid #684a9e;
+    color: #d9c4ff;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+.tool-premium h2 {
+    color: #fff;
+    font-size: 27px;
+    margin: 16px 0 9px;
+    overflow-wrap: anywhere;
+}
+.tool-premium .tool-description {
+    color: #c5c1d9;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.tool-premium .tool-category {
+    display: inline-block;
+    color: #d0bcff;
+    background: #30244b;
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 12px;
+    margin-top: 8px;
+}
+.tool-premium .tool-pricebox {
+    background: linear-gradient(110deg,#332451,#24203f);
+    border: 1px solid #59437e;
+    border-radius: 17px;
+    padding: 17px;
+    margin: 22px 0;
+}
+.tool-premium .price-caption {
+    color: #c0b1dd;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.tool-premium .price {
+    color: #d2b4ff;
+    font-size: 32px;
+    font-weight: 900;
+    margin-top: 5px;
+}
+.tool-premium .tool-doc {
+    display: block;
+    color: #cbb6ff;
+    text-decoration: none;
+    background: #30234b;
+    border: 1px solid #564079;
+    padding: 13px;
+    border-radius: 12px;
+    margin: 15px 0;
+    overflow-wrap: anywhere;
+}
+.tool-premium .tool-section {
+    background: rgba(255,255,255,.045);
+    border: 1px solid #39334f;
+    border-radius: 17px;
+    padding: 18px;
+    margin-top: 18px;
+}
+.tool-premium .tool-section h3 {
+    color: #fff;
+    font-size: 18px;
+    margin: 0 0 13px;
+}
+.tool-premium .qr {
+    display: block;
+    width: 230px;
+    max-width: 100%;
+    margin: 18px auto;
+    border-radius: 15px;
+    background: white;
+    padding: 8px;
+    box-sizing: border-box;
+}
+.tool-premium .tool-help {
+    color: #c5c1d9;
+    line-height: 1.7;
+    font-size: 13px;
+}
+.tool-premium .field {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px;
+    border: 1px solid #554777;
+    border-radius: 12px;
+    margin: 12px 0;
+    background: #17162a;
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+}
+.tool-premium .field:focus {
+    border-color: #a77bff;
+    box-shadow: 0 0 0 3px rgba(153,111,255,.13);
+}
+.tool-premium .field::placeholder {
+    color: #9690aa;
+}
+.tool-premium .action {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    background: linear-gradient(110deg,#7040d5,#985cf4);
+    color: white;
+    border: 0;
+    border-radius: 13px;
+    padding: 15px;
+    font-size: 15px;
+    font-weight: 800;
+    margin-top: 13px;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+}
+.tool-premium .action:active {
+    transform: scale(.99);
+    filter: brightness(1.12);
+}
+.tool-premium .notice {
+    padding: 15px;
+    border-radius: 13px;
+    margin-top: 16px;
+    line-height: 1.7;
+    font-size: 13px;
+}
+.tool-premium .pending {
+    background: #332c19;
+    border: 1px solid #78612b;
+    color: #ffe2a0;
+}
+.tool-premium .rejected {
+    background: #3b202b;
+    border: 1px solid #814052;
+    color: #ffc1ce;
+}
+.tool-premium .approved {
+    background: #153a32;
+    border: 1px solid #267c61;
+    color: #a9f3d7;
+}
+.tool-premium .order {
+    background: #27213e;
+    border: 1px solid #58447c;
+    color: #dfd1ff;
+    padding: 14px;
+    border-radius: 12px;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+.tool-premium .command {
+    background: #0c1421;
+    color: #9ff0ca;
+    border: 1px solid #345a51;
+    padding: 16px;
+    border-radius: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+@media(max-width:520px) {
+    .tool-premium {
+        padding: 9px;
+        margin-top: 12px;
+    }
+    .tool-premium .tool-panel {
+        padding: 18px;
+        border-radius: 20px;
+    }
+    .tool-premium h2 {
+        font-size: 24px;
+    }
+}
 </style>
 
-<div class="detail-wrap">
-  <div class="detail-card">
-    <h2>{{ item.name }}</h2>
-    <p>{{ item.description }}</p>
-    <p>Category: {{ item.category }}</p>
-    <div class="price">₹{{ "%.2f"|format(item.price) }}</div>
+<div class="tool-premium">
+  <div class="tool-panel">
+
+    <a class="tool-back" href="{{ url_for('termux_tools_home') }}">← Back to Tools</a>
+
+    <div>
+      <span class="tool-label">✦ NRP PREMIUM TOOL</span>
+      <h2>{{ item.name }}</h2>
+      <div class="tool-description">{{ item.description }}</div>
+      <span class="tool-category">{{ item.category }}</span>
+    </div>
+
+    <div class="tool-pricebox">
+      <div class="price-caption">Premium Tool Price</div>
+      <div class="price">₹{{ "%.2f"|format(item.price) }}</div>
+    </div>
 
     {% if item.document_url %}
-      <p><a href="{{ item.document_url }}" target="_blank" rel="noopener">View / Download PDF Documentation</a></p>
+      <a class="tool-doc" href="{{ item.document_url }}" target="_blank" rel="noopener">
+        ↗ View / Download PDF Documentation
+      </a>
     {% endif %}
 
     {% if unlocked %}
+
       {% if is_guest and order_code %}
-        <div class="order">Order ID: <strong>{{ order_code }}</strong><br>Status: Approved</div>
+        <div class="order">
+          Order ID: <strong>{{ order_code }}</strong><br>
+          Status: Approved
+        </div>
       {% endif %}
-      <h3>Approved — Command Unlocked</h3>
-      <pre class="command" id="toolCommand">{{ item.command }}</pre>
-      <button class="action" type="button" onclick="navigator.clipboard.writeText(document.getElementById('toolCommand').innerText).then(()=>alert('Command copied'))">Copy Command</button>
+
+      <div class="notice approved">
+        ✓ Payment approved. Your tool command is unlocked.
+      </div>
+
+      <div class="tool-section">
+        <h3>✦ Your Unlocked Command</h3>
+        <pre class="command" id="toolCommand">{{ item.command }}</pre>
+        <button class="action" type="button"
+          onclick="navigator.clipboard.writeText(document.getElementById('toolCommand').innerText).then(()=>alert('Command copied')).catch(()=>alert('Clipboard unavailable. Please copy manually.'))">
+          Copy Command
+        </button>
+      </div>
 
     {% elif payment and payment.status == "Pending" %}
+
       {% if is_guest %}
         <div class="order">Order ID: <strong>{{ order_code }}</strong></div>
       {% endif %}
-      <div class="notice">Payment received for review. Status: Pending admin verification. Command remains locked until approval.</div>
+
+      <div class="notice pending">
+        ◷ Payment received for review.<br>
+        Status: Pending admin verification.<br>
+        Your command remains locked until approval.
+      </div>
 
     {% else %}
+
       {% if payment and payment.status == "Rejected" %}
         {% if is_guest and order_code %}
-          <div class="order">Previous Order ID: <strong>{{ order_code }}</strong></div>
+          <div class="order">
+            Previous Order ID: <strong>{{ order_code }}</strong>
+          </div>
         {% endif %}
-        <div class="notice">Previous payment was rejected. Please contact the administrator before submitting another payment.</div>
+
+        <div class="notice rejected">
+          Payment was rejected. Please contact the administrator before submitting another payment.
+        </div>
       {% endif %}
 
-      <h3>Payment Instructions</h3>
-      {% if upi_qr_url %}
-        <img class="qr" src="{{ upi_qr_url }}" alt="UPI payment QR code">
-        <p>Use the official payment QR and submit your transaction reference. Admin must verify the actual payment before unlocking.</p>
-        <form method="POST">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-          <input class="field" name="utr" minlength="6" maxlength="22" required placeholder="Enter UTR / Transaction Reference">
-          <button class="action" type="submit">Submit for Admin Verification</button>
-        </form>
-      {% else %}
-        <div class="notice">Payment QR is not configured yet. Please check back later.</div>
-      {% endif %}
+      <div class="tool-section">
+        <h3>Secure Payment Verification</h3>
+
+        {% if upi_qr_url %}
+          <img class="qr" src="{{ upi_qr_url }}" alt="UPI payment QR code">
+
+          <p class="tool-help">
+            Scan the official payment QR code and complete the payment.
+            Then enter your transaction reference (UTR) below.
+            The administrator must verify the actual payment before unlocking your command.
+          </p>
+
+          <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <input class="field"
+              name="utr"
+              minlength="6"
+              maxlength="22"
+              required
+              placeholder="Enter UTR / Transaction Reference">
+
+            <button class="action" type="submit">
+              ✓ Submit for Admin Verification
+            </button>
+          </form>
+
+        {% else %}
+          <div class="notice pending">
+            Payment QR is not configured yet. Please check back later.
+          </div>
+        {% endif %}
+      </div>
+
     {% endif %}
+
   </div>
 </div>
 {% endblock %}

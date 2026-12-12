@@ -3,64 +3,169 @@
 
 {% block content %}
 <style>
-.details-wrap{max-width:850px;margin:25px auto;padding:15px 5px 100px}
-.app-info{background:white;border:1px solid #e6ebf0;border-radius:18px;padding:22px}
-.app-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.detail-icon{width:90px;height:90px;object-fit:cover;border-radius:20px;background:#edf2f7}
-.app-top h1{font-size:25px;margin:0 0 8px}
-.app-meta{color:#718096;font-size:13px}
-.description{margin-top:25px;line-height:1.7;color:#40556b;white-space:pre-line}
-.download-btn{display:block;text-align:center;background:#16834a;color:white;text-decoration:none;padding:15px;border-radius:12px;font-weight:bold;margin-top:25px}
-.back-link{display:inline-block;margin-bottom:15px;color:#1675d1;text-decoration:none}
+.app-premium {
+    --ap-bg: #101b2b;
+    max-width: 850px;
+    margin: 25px auto 70px;
+    padding: 15px;
+    color: #eaf2ff;
+}
+.app-premium .app-panel {
+    background: linear-gradient(145deg,#17263b,#101a2b);
+    border: 1px solid #2c4059;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 15px 40px rgba(0,0,0,.18);
+}
+.app-premium .app-back {
+    display: inline-block;
+    color: #69c9ff;
+    text-decoration: none;
+    margin: 0 0 18px;
+    font-weight: 700;
+}
+.app-premium .app-top {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.app-premium .app-icon {
+    width: 104px;
+    height: 104px;
+    object-fit: cover;
+    border-radius: 25px;
+    background: #24354b;
+    border: 1px solid #40536c;
+}
+.app-premium h1 {
+    font-size: 29px;
+    color: #fff;
+    margin: 0 0 10px;
+}
+.app-premium .app-meta {
+    color: #a9bbd1;
+    font-size: 14px;
+    margin-top: 7px;
+}
+.app-premium .app-tag {
+    display: inline-block;
+    background: #243b50;
+    color: #9cddff;
+    border: 1px solid #365b75;
+    border-radius: 30px;
+    padding: 6px 11px;
+    font-size: 12px;
+    margin: 5px 5px 0 0;
+}
+.app-premium .app-about {
+    margin-top: 30px;
+    padding: 20px;
+    border-radius: 17px;
+    background: rgba(255,255,255,.045);
+    border: 1px solid #293e56;
+}
+.app-premium .app-about h3 {
+    color: #fff;
+    font-size: 20px;
+    margin: 0 0 13px;
+}
+.app-premium .app-description {
+    color: #c1cfe0;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.app-premium .app-package {
+    color: #9db1c8;
+    font-size: 13px;
+    margin-top: 17px;
+    overflow-wrap: anywhere;
+}
+.app-premium .app-btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+    color: #fff;
+    padding: 16px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 17px;
+    transition: transform .2s, filter .2s;
+}
+.app-premium .app-btn:active {
+    transform: scale(.98);
+    filter: brightness(1.12);
+}
+.app-premium .app-download {
+    background: linear-gradient(110deg,#087d61,#10a77c);
+    box-shadow: 0 7px 20px rgba(8,157,111,.2);
+}
+.app-premium .app-tools {
+    background: linear-gradient(110deg,#6540c7,#8958ef);
+    box-shadow: 0 7px 20px rgba(117,75,220,.2);
+}
+.app-premium .app-coming {
+    color: #f6cc79;
+    text-align: center;
+    padding: 14px;
+    background: #3b3020;
+    border-radius: 12px;
+    margin-top: 18px;
+}
+@media(max-width:520px) {
+    .app-premium { padding: 10px; margin-top: 12px; }
+    .app-premium .app-panel { padding: 19px; }
+    .app-premium .app-top { gap: 14px; }
+    .app-premium .app-icon { width: 82px; height: 82px; }
+    .app-premium h1 { font-size: 25px; }
+}
 </style>
 
-<div class="details-wrap">
-<a class="back-link" href="{{ url_for('apps_home') }}">← Back to Apps</a>
+<div class="app-premium">
+    <a class="app-back" href="{{ url_for('apps_home') }}">← Back to Apps</a>
 
-<div class="app-info">
-<div class="app-top">
-{% if app_item.icon_url and app_item.icon_url.startswith('local_icon:') %}
-<img class="detail-icon" src="{{ url_for('app_icon_file', filename=app_item.icon_url[11:]) }}" alt="{{ app_item.name }} icon">
-{% elif app_item.icon_url %}
-<img class="detail-icon" src="{{ app_item.icon_url }}" alt="{{ app_item.name }} icon">
-{% else %}
-<div class="detail-icon"></div>
-{% endif %}
+    <div class="app-panel">
+        <div class="app-top">
+            {% if app_item.icon_url and app_item.icon_url.startswith('local_icon:') %}
+                <img class="app-icon" src="{{ url_for('app_icon_file', filename=app_item.icon_url[11:]) }}" alt="{{ app_item.name }} icon">
+            {% elif app_item.icon_url %}
+                <img class="app-icon" src="{{ app_item.icon_url }}" alt="{{ app_item.name }} icon">
+            {% else %}
+                <div class="app-icon"></div>
+            {% endif %}
 
-<div>
-<h1>{{ app_item.name }}</h1>
-<div class="app-meta">{{ app_item.category }} · Version {{ app_item.version }}</div>
-{% if app_item.file_size %}
-<div class="app-meta">Size: {{ app_item.file_size }}</div>
-{% endif %}
+            <div>
+                <h1>{{ app_item.name }}</h1>
+                <div class="app-meta">{{ app_item.category }} · Version {{ app_item.version }}</div>
+                {% if app_item.file_size %}
+                    <div class="app-meta">File size: {{ app_item.file_size }}</div>
+                {% endif %}
+                <span class="app-tag">ANDROID APP</span>
+                <span class="app-tag">NRP APPS</span>
+            </div>
+        </div>
 
-<a class="download-btn" href="{{ url_for('termux_tools_home') }}" style="background:#6c45d9;">
-Buy Termux Tools
-</a>
+        <div class="app-about">
+            <h3>About this app</h3>
+            <div class="app-description">{{ app_item.description or 'No description available.' }}</div>
+            {% if app_item.package_name %}
+                <div class="app-package">Package: {{ app_item.package_name }}</div>
+            {% endif %}
+        </div>
 
-</div>
-</div>
+        {% if app_item.download_url and app_item.download_url.startswith('local_apk:') %}
+            <a class="app-btn app-download" href="{{ url_for('download_app_file', app_id=app_item.id) }}">↓ Download APK</a>
+        {% elif app_item.download_url %}
+            <a class="app-btn app-download" href="{{ app_item.download_url }}" target="_blank" rel="noopener noreferrer">↓ Download App</a>
+        {% else %}
+            <div class="app-coming">Download coming soon</div>
+        {% endif %}
 
-<div class="description">
-<h3>About this app</h3>
-{{ app_item.description or 'No description available.' }}
-</div>
-
-{% if app_item.package_name %}
-<p class="app-meta">Package: {{ app_item.package_name }}</p>
-{% endif %}
-
-{% if app_item.download_url and app_item.download_url.startswith('local_apk:') %}
-<a class="download-btn" href="{{ url_for('download_app_file', app_id=app_item.id) }}">
-Download APK
-</a>
-{% elif app_item.download_url %}
-<a class="download-btn" href="{{ app_item.download_url }}" target="_blank" rel="noopener noreferrer">
-Download App
-</a>
-{% else %}
-<p class="app-meta">Download: Coming Soon</p>
-{% endif %}
-</div>
+        <a class="app-btn app-tools" href="{{ url_for('termux_tools_home') }}">✦ Explore Termux Tools</a>
+    </div>
 </div>
 {% endblock %}
