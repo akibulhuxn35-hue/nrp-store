@@ -74,3 +74,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 });
+
+// NRP Store: Hidden Admin Login (3-second long press)
+(() => {
+    const menu = document.querySelector(".menu-toggle");
+    const nav = document.querySelector(".navlinks");
+
+    if (!menu || !nav) return;
+
+    let pressTimer = null;
+
+    const adminLink = document.createElement("a");
+    adminLink.href = "/control-room";
+    adminLink.textContent = "Admin Login";
+    adminLink.style.display = "none";
+    adminLink.id = "hidden-admin-login";
+
+    nav.appendChild(adminLink);
+
+    function cancelPress() {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+    }
+
+    function startPress() {
+        cancelPress();
+
+        pressTimer = setTimeout(() => {
+            adminLink.style.display = "block";
+            nav.classList.add("open");
+            if (navigator.vibrate) navigator.vibrate(100);
+        }, 3000);
+    }
+
+    menu.addEventListener("pointerdown", startPress);
+    menu.addEventListener("pointerup", cancelPress);
+    menu.addEventListener("pointerleave", cancelPress);
+    menu.addEventListener("pointercancel", cancelPress);
+    menu.addEventListener("contextmenu", e => e.preventDefault());
+})();
