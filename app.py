@@ -2664,6 +2664,7 @@ def admin_apps():
 @admin_required
 def admin_add_app():
     if request.method == "POST":
+        verify_termux_csrf()
         name = request.form.get("name", "").strip()
         description = request.form.get("description", "").strip()
         category = request.form.get("category", "Tools").strip()
@@ -2754,7 +2755,7 @@ def admin_add_app():
         flash("App added successfully.", "success")
         return redirect(url_for("admin_apps"))
 
-    return render_template("admin_add_app.html")
+    return render_template("admin_add_app.html", csrf_token=get_termux_csrf_token())
 
 
 
@@ -2771,6 +2772,7 @@ def admin_edit_app(app_id):
         abort(404)
 
     if request.method == "POST":
+        verify_termux_csrf()
         name = request.form.get("name", "").strip()
         description = request.form.get("description", "").strip()
         category = request.form.get("category", "Tools").strip()
@@ -2786,7 +2788,7 @@ def admin_edit_app(app_id):
 
         if not name:
             flash("App name is required.", "warning")
-            return render_template("admin_edit_app.html", app_item=item)
+            return render_template("admin_edit_app.html", app_item=item, csrf_token=get_termux_csrf_token())
 
         try:
             new_download_url = request.form.get("download_url", "").strip()
@@ -2863,7 +2865,7 @@ def admin_edit_app(app_id):
             (app_id,)
         ).fetchone()
 
-    return render_template("admin_edit_app.html", app_item=item)
+    return render_template("admin_edit_app.html", app_item=item, csrf_token=get_termux_csrf_token())
 
 
 

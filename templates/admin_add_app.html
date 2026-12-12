@@ -23,6 +23,7 @@
 <h2>Add New App</h2>
 
 <form method="POST" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
 <div class="app-field">
 <label>App Name *</label>
