@@ -31,6 +31,7 @@ import android.widget.Toast;
 public class MainActivity extends Activity {
     private static final String HOME = "https://nrp-store.onrender.com";
     private WebView webView;
+    private AppUpdateManager updateManager;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingPermission;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -41,6 +42,7 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         webView.addJavascriptInterface(new GoogleBridge(), "AndroidGoogleSignIn");
         setContentView(webView);
+        updateManager = new AppUpdateManager(this);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -69,7 +71,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
                     FileChooserParams params) {
-                if (fileCallback != null) fileCallback.onReceiveValue(null);
+        if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
                 Intent intent = params.createIntent();
                 try {
@@ -104,6 +106,7 @@ public class MainActivity extends Activity {
         } else {
             webView.restoreState(savedInstanceState);
         }
+        updateManager.checkForUpdates();
     }
 
 
@@ -244,7 +247,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (updateManager != null) updateManager.onResume();
+    }
+
+    @Override
     protected void onDestroy() {
+        if (updateManager != null) updateManager.close();
         if (fileCallback != null) fileCallback.onReceiveValue(null);
         if (webView != null) webView.destroy();
         super.onDestroy();
