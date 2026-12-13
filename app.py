@@ -30,7 +30,7 @@ app.config["DATABASE"] = os.path.join(app.root_path, "online_sale.db")
 app.config["DATABASE_URL"] = DATABASE_URL
 
 
-app.config["MAX_CONTENT_LENGTH"] = 210 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 400 * 1024 * 1024
 
 def upload_product_images(files):
     selected = [f for f in files if f and f.filename]
