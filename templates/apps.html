@@ -45,9 +45,9 @@
 {% for item in apps %}
 <a class="app-card" href="{{ url_for('app_details', app_id=item.id) }}">
 {% if item.icon_url and item.icon_url.startswith('local_icon:') %}
-<img class="app-icon" src="{{ url_for('app_icon_file', filename=item.icon_url[11:]) }}" alt="{{ item.name }} icon">
+<img class="app-icon" src="{{ url_for('app_icon_file', filename=item.icon_url[11:]) }}" alt="{{ item.name }} icon" loading="lazy" decoding="async" width="96" height="96">
 {% elif item.icon_url %}
-<img class="app-icon" src="{{ item.icon_url }}" alt="{{ item.name }} icon">
+<img class="app-icon" src="{{ item.icon_url }}" alt="{{ item.name }} icon" loading="lazy" decoding="async" width="96" height="96">
 {% else %}
 <div class="app-icon"></div>
 {% endif %}

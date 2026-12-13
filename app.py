@@ -906,13 +906,19 @@ def submit_product_review(product_id):
 
 @app.route("/sitemap.xml")
 def sitemap():
-    products = db().execute("SELECT id FROM products ORDER BY id DESC").fetchall()
-    urls = [url_for("index", _external=True)]
+    apps_list = db().execute(
+        "SELECT id FROM apps ORDER BY id DESC"
+    ).fetchall()
+
+    urls = [url_for("apps_home", _external=True)]
     urls.extend(
-        url_for("product_detail", product_id=row["id"], _external=True)
-        for row in products
+        url_for("app_details", app_id=row["id"], _external=True)
+        for row in apps_list
     )
-    xml_urls = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+
+    xml_urls = "".join(
+        f"<url><loc>{u}</loc></url>" for u in urls
+    )
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

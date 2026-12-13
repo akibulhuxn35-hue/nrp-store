@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}{{ app_item.name }} | NRP Apps{% endblock %}
+{% block title %}Android App | NRP STORE{% endblock %}
+{% block meta_description %}{{ app_item.name }} for Android. {{ (app_item.description or "Discover this Android app on NRP Store.")[:150] }} Download details, version and app information from NRP Store.{% endblock %}
 
 {% block content %}
 <style>
