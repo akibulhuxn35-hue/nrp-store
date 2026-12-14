@@ -744,6 +744,16 @@ def delivery_required(fn):
 def index():
     return redirect(url_for("apps_home"))
 
+@app.route("/privacy")
+def privacy_policy():
+    return render_template("privacy_policy.html")
+
+
+@app.route("/terms")
+def terms_of_service():
+    return render_template("terms.html")
+
+
 @app.route("/product/<int:product_id>")
 def product_detail(product_id):
     product = db().execute("SELECT * FROM products WHERE id=?", (product_id,)).fetchone()
