@@ -3439,7 +3439,19 @@ def nrp_ai_general_answer(question, language="Hindi"):
 
         return answer or None
 
-    except (requests.RequestException, ValueError, KeyError, IndexError):
+    except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else "unknown"
+        try:
+            detail = exc.response.json().get("error", {}).get("message", "No error details")
+        except (ValueError, AttributeError):
+            detail = "Could not read API error response"
+        print(f"NRP AI Gemini HTTP error: status={status}, detail={detail}", flush=True)
+        return None
+    except requests.RequestException as exc:
+        print(f"NRP AI Gemini request error: {type(exc).__name__}", flush=True)
+        return None
+    except (ValueError, KeyError, IndexError) as exc:
+        print(f"NRP AI Gemini response error: {type(exc).__name__}", flush=True)
         return None
 
 
