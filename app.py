@@ -3746,6 +3746,19 @@ def nrp_ai_search():
     preview = nrp_ai_build_preview(results, question=question, mode=answer_mode)
 
     user_id = session["user"]["id"]
+
+    conversations = db().execute(
+        """SELECT conversation_id,
+                  MIN(question) AS title,
+                  MAX(id) AS last_id
+           FROM nrp_ai_chats
+           WHERE user_id=? AND conversation_id IS NOT NULL
+           GROUP BY conversation_id
+           ORDER BY last_id DESC
+           LIMIT 100""",
+        (user_id,)
+    ).fetchall()
+
     history = db().execute(
         """SELECT id, question, answer, language, source_type, created_at
            FROM nrp_ai_chats
@@ -3783,6 +3796,7 @@ def nrp_ai_search():
         answer=display_answer,
         sources=display_sources,
         history=history,
+        conversations=conversations,
         conversation_id=conversation_id,
         csrf_token=get_termux_csrf_token()
     )

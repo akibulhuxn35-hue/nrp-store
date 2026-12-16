@@ -117,30 +117,51 @@
 }
 .ai-form {
     display: flex;
-    gap: 9px;
     align-items: center;
+    gap: 10px;
     background: white;
-    border: 1px solid #ccd5df;
-    border-radius: 18px;
-    padding: 7px;
+    border: 1px solid #d9dee7;
+    border-radius: 28px;
+    padding: 8px 9px 8px 18px;
+    box-shadow: 0 3px 14px #0000000a;
+    transition: border-color .2s, box-shadow .2s;
+}
+.ai-form:focus-within {
+    border-color: #8aaed5;
+    box-shadow: 0 3px 18px #1769aa18;
 }
 .ai-form input {
     flex: 1;
     min-width: 0;
+    width: 100%;
     border: 0;
     outline: 0;
-    padding: 11px;
+    padding: 12px 2px;
     font-size: 15px;
+    color: #202123;
     background: transparent;
 }
-.ai-form button {
-    border: 0;
-    border-radius: 13px;
-    background: #1769aa;
-    color: white;
-    padding: 12px 16px;
-    font-weight: bold;
+.ai-form input::placeholder {
+    color: #8b929d;
 }
+.ai-form button {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #202123;
+    color: white;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+}
+.ai-form button:active {
+    transform: scale(.94);
+}
+
 .ai-note {
     text-align: center;
     font-size: 11px;
@@ -178,11 +199,93 @@
     color: #8490a0;
 }
 
+
+/* ChatGPT-style NRP AI sidebar */
+.ai-layout { display:flex; min-height:75vh; }
+.ai-sidebar {
+    position:fixed; top:0; left:0; bottom:0;
+    width:280px; background:#f7f7f8;
+    border-right:1px solid #e5e7eb;
+    padding:18px; z-index:1000;
+    overflow-y:auto; transform:translateX(-100%);
+    transition:transform .25s ease;
+}
+.ai-sidebar.open { transform:translateX(0); }
+.ai-sidebar-top { display:flex; justify-content:space-between; align-items:center; }
+.ai-sidebar button, .ai-sidebar a {
+    display:block; width:100%; text-align:left;
+    padding:11px 12px; margin:7px 0;
+    border:0; border-radius:10px;
+    background:transparent; color:#202123;
+    text-decoration:none; cursor:pointer;
+}
+.ai-sidebar button:hover, .ai-sidebar a:hover { background:#e8e8eb; }
+.ai-sidebar-search {
+    width:100%; padding:11px; margin:12px 0;
+    border:1px solid #ddd; border-radius:10px;
+}
+.ai-sidebar-title { color:#777; font-size:12px; margin:20px 8px 8px; }
+.ai-sidebar-chat { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ai-menu-button {
+    display:grid;
+    place-items:center;
+    flex:0 0 44px;
+    width:44px;
+    height:44px;
+    border:1px solid #dbe3ed;
+    background:#eef3f9;
+    color:#1769aa;
+    border-radius:12px;
+    padding:0;
+    font-size:23px;
+    font-weight:bold;
+    cursor:pointer;
+    position:relative;
+    z-index:5;
+}
+.ai-sidebar-overlay {
+    display:none; position:fixed; inset:0;
+    background:#0006; z-index:999;
+}
+.ai-sidebar-overlay.show { display:block; }
+@media(min-width:800px) {
+    .ai-sidebar { width:280px; }
+}
+
 </style>
+
+
+<div class="ai-sidebar-overlay" id="nrp-ai-overlay"
+     onclick="toggleNrpSidebar(false)"></div>
+
+<aside class="ai-sidebar" id="nrp-ai-sidebar">
+    <div class="ai-sidebar-top">
+        <strong>✦ NRP AI</strong>
+        <button type="button" onclick="toggleNrpSidebar(false)">✕</button>
+    </div>
+
+    <a href="{{ url_for('nrp_ai_search') }}">＋ New Chat</a>
+
+    <input class="ai-sidebar-search" id="nrp-ai-history-search"
+           type="search" placeholder="Search history...">
+
+    <div class="ai-sidebar-title">Recent Chats</div>
+    <div id="nrp-ai-history-list">
+        {% for chat in conversations %}
+        <a class="ai-sidebar-chat"
+           href="{{ url_for('nrp_ai_search', conversation_id=chat.conversation_id) }}"
+           title="{{ chat.title }}">{{ chat.title }}</a>
+        {% else %}
+        <p class="ai-empty">No conversations yet.</p>
+        {% endfor %}
+    </div>
+</aside>
 
 <div class="ai-page">
 
     <div class="ai-header">
+        <button class="ai-menu-button" type="button"
+                onclick="toggleNrpSidebar(true)" aria-label="Open chat history">☰</button>
         <div class="ai-logo">✦</div>
         <div>
             <h2>NRP AI</h2>
@@ -190,19 +293,7 @@
         </div>
     </div>
 
-    {% if history %}
-    <div class="ai-history">
-        <h3>Recent Chat History</h3>
-        {% for chat in history %}
-        <div class="ai-history-item">
-            <strong>{{ chat.question }}</strong>
-            <p>{{ chat.answer[:180] }}{% if chat.answer|length > 180 %}...{% endif %}</p>
-            <small>{{ chat.language }} · {{ chat.created_at }}</small>
-            <small>Source: {{ chat.source_type or 'Unknown' }}</small>
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
+
 
     {% if not question %}
     <div class="ai-welcome">
@@ -257,14 +348,28 @@
 
             
 
-            <input name="question" value="{{ question }}"
+            <input name="question" value=""
                    placeholder="Ask NRP AI anything..."
                    maxlength="500" required>
-            <button type="submit">Send ↑</button>
+            <button type="submit" aria-label="Send message">↑</button>
         </form>
         <div class="ai-note">
             NRP AI can make mistakes. Verify important information.
         </div>
     </div>
 </div>
+<script>
+function toggleNrpSidebar(open) {
+    document.getElementById("nrp-ai-sidebar").classList.toggle("open", open);
+    document.getElementById("nrp-ai-overlay").classList.toggle("show", open);
+}
+
+document.getElementById("nrp-ai-history-search").addEventListener("input", function () {
+    const term = this.value.toLowerCase();
+    document.querySelectorAll("#nrp-ai-history-list a").forEach(function (item) {
+        item.style.display = item.textContent.toLowerCase().includes(term) ? "" : "none";
+    });
+});
+</script>
+
 {% endblock %}
