@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}NRP AI Teaching Panel{% endblock %}
+
+{% block content %}
+<style>
+.ai-wrap{max-width:1000px;margin:25px auto;padding:15px 5px 90px}
+.ai-card{background:white;border:1px solid #e5eaf0;border-radius:14px;padding:18px;margin-bottom:18px}
+.ai-wrap h2,.ai-wrap h3{color:#102a43}
+.ai-form{display:grid;gap:13px}
+.ai-form input,.ai-form select,.ai-form textarea{
+width:100%;padding:12px;border:1px solid #ccd5df;border-radius:9px;
+font-size:15px;box-sizing:border-box
+}
+.ai-form textarea{min-height:180px;resize:vertical}
+.ai-btn{background:#1769aa;color:white;border:0;padding:12px 18px;border-radius:9px;font-weight:bold}
+.ai-item{border:1px solid #e5eaf0;border-radius:11px;padding:14px;margin-top:12px}
+.ai-meta{color:#718096;font-size:13px}
+.ai-delete{background:#c53030;color:white;border:0;padding:9px 12px;border-radius:8px}
+</style>
+
+<div class="ai-wrap">
+<h2>🤖 NRP AI Teaching Panel</h2>
+<p>Add knowledge to your AI Teacher.</p>
+
+<div class="ai-card">
+<h3>📚 Upload PDF Book</h3>
+<p>Upload a PDF book (maximum 10 MB). Selectable text is required.</p>
+
+<form class="ai-form" method="POST"
+action="{{ url_for('admin_nrp_ai_upload_pdf') }}"
+enctype="multipart/form-data">
+
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+<input name="title" maxlength="200"
+placeholder="Book title" required>
+
+<select name="language" required>
+<option value="Hindi">Hindi</option>
+<option value="Assamese">Assamese</option>
+<option value="English">English</option>
+</select>
+
+<input name="category" maxlength="100"
+placeholder="Category (e.g. Science, Python, Termux)" required>
+
+<input type="file" name="pdf_file"
+accept=".pdf,application/pdf" required>
+
+<button class="ai-btn" type="submit">Upload and Process PDF</button>
+</form>
+</div>
+
+<div class="ai-card">
+<h3>+ Add New Knowledge</h3>
+
+<form class="ai-form" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+<input name="title" maxlength="200"
+placeholder="Tutorial title" required>
+
+<select name="language" required>
+<option value="Hindi">Hindi</option>
+<option value="Assamese">Assamese</option>
+<option value="English">English</option>
+</select>
+
+<input name="category" maxlength="100"
+placeholder="Category (e.g. Termux, Python, Linux)" required>
+
+<textarea name="content"
+placeholder="Write tutorial or knowledge here..."
+maxlength="100000" required></textarea>
+
+<button class="ai-btn" type="submit">Save Knowledge</button>
+</form>
+</div>
+
+<div class="ai-card">
+<h3>Saved Knowledge ({{ items|length }})</h3>
+
+{% for item in items %}
+<div class="ai-item">
+<h3>{{ item.title }}</h3>
+<p class="ai-meta">
+{{ item.language }} · {{ item.category }} · #{{ item.id }}
+</p>
+
+<details>
+<summary>View content</summary>
+<p>{{ item.content }}</p>
+</details>
+
+<form method="POST"
+action="{{ url_for('admin_nrp_ai_delete', document_id=item.id) }}"
+onsubmit="return confirm('Delete this knowledge?')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<button class="ai-delete" type="submit">Delete</button>
+</form>
+</div>
+{% else %}
+<p>No knowledge added yet.</p>
+{% endfor %}
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}NRP AI{% endblock %}
+
+{% block content %}
+<style>
+.ai-page {
+    max-width: 820px;
+    margin: auto;
+    min-height: 75vh;
+    padding: 18px 12px 120px;
+    color: #172033;
+}
+.ai-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    background: white;
+    border: 1px solid #e5eaf0;
+    border-radius: 17px;
+    margin-bottom: 22px;
+}
+.ai-logo {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg,#1769aa,#7954d8);
+    color: white;
+    font-size: 24px;
+}
+.ai-header h2 {
+    margin: 0;
+    color: #1769aa;
+    font-size: 19px;
+}
+.ai-header p {
+    margin: 4px 0 0;
+    color: #718096;
+    font-size: 12px;
+}
+.ai-welcome {
+    text-align: center;
+    padding: 45px 12px;
+}
+.ai-welcome .robot { font-size: 50px; }
+.ai-welcome h2 { color: #1769aa; }
+.ai-welcome p { color: #718096; }
+.ai-chat {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+.ai-user {
+    align-self: flex-end;
+    max-width: 88%;
+    padding: 13px 17px;
+    border-radius: 18px 18px 4px 18px;
+    background: #1769aa;
+    color: white;
+    overflow-wrap: anywhere;
+}
+.ai-assistant {
+    background: white;
+    border: 1px solid #e5eaf0;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 4px 15px #00000008;
+}
+.ai-assistant-title {
+    color: #1769aa;
+    font-weight: 700;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+.ai-result {
+    padding: 14px 0;
+    border-top: 1px solid #edf0f5;
+}
+.ai-result strong {
+    display: block;
+    color: #1769aa;
+    font-size: 16px;
+    margin-bottom: 7px;
+}
+.ai-meta {
+    font-size: 12px;
+    color: #8a94a5;
+    margin-bottom: 10px;
+}
+.ai-result p {
+    margin: 0;
+    color: #354052;
+    font-size: 15px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.ai-empty {
+    color: #718096;
+    line-height: 1.7;
+}
+.ai-input-wrap {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    background: #ffffffed;
+    border-top: 1px solid #e5eaf0;
+    z-index: 20;
+}
+.ai-input-inner {
+    max-width: 820px;
+    margin: auto;
+}
+.ai-form {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    background: white;
+    border: 1px solid #ccd5df;
+    border-radius: 18px;
+    padding: 7px;
+}
+.ai-form input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    padding: 11px;
+    font-size: 15px;
+    background: transparent;
+}
+.ai-form button {
+    border: 0;
+    border-radius: 13px;
+    background: #1769aa;
+    color: white;
+    padding: 12px 16px;
+    font-weight: bold;
+}
+.ai-note {
+    text-align: center;
+    font-size: 11px;
+    color: #8a94a5;
+    margin-top: 7px;
+}
+@media(max-width:480px) {
+    .ai-page { padding: 12px 10px 120px; }
+    .ai-assistant { padding: 15px; }
+}
+
+.ai-history {
+    margin: 16px 0;
+    padding: 15px;
+    background: white;
+    border: 1px solid #e5eaf0;
+    border-radius: 15px;
+}
+.ai-history h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+.ai-history-item {
+    padding: 10px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+.ai-history-item:last-child {
+    border-bottom: 0;
+}
+.ai-history-item p {
+    margin: 6px 0;
+    white-space: pre-wrap;
+}
+.ai-history-item small {
+    color: #8490a0;
+}
+
+</style>
+
+<div class="ai-page">
+
+    <div class="ai-header">
+        <div class="ai-logo">✦</div>
+        <div>
+            <h2>NRP AI</h2>
+            <p>Your AI Assistant</p>
+        </div>
+    </div>
+
+    {% if history %}
+    <div class="ai-history">
+        <h3>Recent Chat History</h3>
+        {% for chat in history %}
+        <div class="ai-history-item">
+            <strong>{{ chat.question }}</strong>
+            <p>{{ chat.answer[:180] }}{% if chat.answer|length > 180 %}...{% endif %}</p>
+            <small>{{ chat.language }} · {{ chat.created_at }}</small>
+            <small>Source: {{ chat.source_type or 'Unknown' }}</small>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not question %}
+    <div class="ai-welcome">
+        <div class="robot">🤖</div>
+        <h2>How can I help you today?</h2>
+        <p>Ask me anything. I can help with questions, coding, ideas and more.</p>
+    </div>
+    {% else %}
+    <div class="ai-chat">
+
+        <div class="ai-user">{{ question }}</div>
+
+        <div class="ai-assistant">
+            <div class="ai-assistant-title">✦ NRP AI</div>
+
+            {% if answer %}
+            <div class="ai-result">
+                <p style="white-space: pre-wrap;">{{ answer }}</p>
+            </div>
+
+            {% if sources %}
+            <div class="ai-meta">
+                <strong>Learning sources:</strong>
+                {% for source in sources %}
+                    <div>{{ source }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% else %}
+            <p class="ai-empty">
+                Is question ke liye uploaded learning material mein
+                relevant information nahi mili.
+            </p>
+            {% endif %}
+
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="ai-input-wrap">
+    <div class="ai-input-inner">
+        <form class="ai-form" method="POST"
+              action="{{ url_for('nrp_ai_chat') }}">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token }}">
+            <input type="hidden" name="conversation_id"
+                   value="{{ conversation_id }}">
+
+            
+
+            
+
+            <input name="question" value="{{ question }}"
+                   placeholder="Ask NRP AI anything..."
+                   maxlength="500" required>
+            <button type="submit">Send ↑</button>
+        </form>
+        <div class="ai-note">
+            NRP AI can make mistakes. Verify important information.
+        </div>
+    </div>
+</div>
+{% endblock %}

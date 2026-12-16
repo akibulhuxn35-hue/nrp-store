@@ -7,3 +7,4 @@ psycopg>=3.2,<4.0
 
 qrcode==8.2
 cloudinary>=1.40,<2.0
+pypdf>=5,<7
