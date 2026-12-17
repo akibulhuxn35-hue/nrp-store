@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>NRP AI - Sign in</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:24px;background:#101010;
+ color:#eee;font-family:Arial,sans-serif
+}
+.login-card{
+ width:100%;max-width:390px;text-align:center;
+ padding:38px 25px;background:#181818;
+ border:1px solid #333;border-radius:22px
+}
+.logo{
+ width:100px;height:100px;object-fit:contain;
+ border-radius:22px;margin-bottom:20px
+}
+h1{font-size:27px;margin:0 0 10px}
+p{color:#999;line-height:1.6;font-size:14px}
+.google-btn{
+ width:100%;min-height:48px;margin-top:24px;
+ border:1px solid #555;border-radius:12px;
+ background:#f5f5f5;color:#171717;font-weight:600;
+ cursor:pointer
+}
+.message{font-size:13px;color:#ff9999;margin-top:16px}
+.footer{margin-top:28px;color:#777;font-size:11px}
+</style>
+</head>
+<body>
+<main class="login-card">
+<img class="logo" src="{{ url_for('static', filename='images/favicon-512.png') }}" alt="NRP AI logo">
+<h1>Welcome to NRP AI</h1>
+<p>Your personal AI assistant.<br>Sign in with Google to continue.</p>
+
+<button class="google-btn" id="google-button" type="button">
+Continue with Google
+</button>
+<div class="message" id="login-message"></div>
+<div class="footer">NRP AI · Secure Google Sign-in</div>
+</main>
+
+{% if google_client_id %}
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+{% endif %}
+<script>
+const message = document.getElementById("login-message");
+const button = document.getElementById("google-button");
+
+async function sendGoogleToken(token){
+ message.textContent = "Verifying your Google account...";
+ button.disabled = true;
+ try{
+  const response = await fetch("/google/callback",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({credential:token})
+  });
+  const data = await response.json();
+  if(!response.ok || !data.success) throw new Error(data.message || "Login failed");
+  window.location.href = data.redirect || "/nrp-ai";
+ }catch(error){
+  message.textContent = error.message;
+  button.disabled = false;
+ }
+}
+
+window.handleNativeGoogleToken = sendGoogleToken;
+
+button.addEventListener("click",function(){
+ message.textContent = "";
+ if(window.AndroidGoogleSignIn){
+  window.AndroidGoogleSignIn.signIn();
+  return;
+ }
+ {% if google_client_id %}
+ if(window.google && google.accounts){
+  google.accounts.id.initialize({
+   client_id: {{ google_client_id|tojson }},
+   callback: function(result){sendGoogleToken(result.credential);}
+  });
+  google.accounts.id.prompt();
+ }else{
+  message.textContent = "Google Sign-in is loading. Please try again.";
+ }
+ {% else %}
+ message.textContent = "Google Sign-in is not configured yet.";
+ {% endif %}
+});
+</script>
+</body>
+</html>

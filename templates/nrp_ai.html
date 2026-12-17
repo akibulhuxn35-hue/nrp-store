@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base_ai.html" %}
 {% block title %}NRP AI{% endblock %}
 
 {% block content %}
@@ -251,6 +251,32 @@
 @media(min-width:800px) {
     .ai-sidebar { width:280px; }
 }
+
+
+.ai-page{max-width:900px;min-height:100vh;color:#ececec;padding-bottom:130px}
+.ai-header{background:#181818;border:1px solid #303030;color:#eee}
+.ai-header h2,.ai-assistant-title,.ai-result strong{color:#e8e8e8}
+.ai-header p,.ai-welcome p,.ai-empty,.ai-note{color:#999}
+.ai-logo{background:#252525;color:#fff;border:1px solid #555}
+.ai-welcome h2{color:#eee}
+.ai-user{background:#303030;color:#fff}
+.ai-assistant{background:transparent;border:0;box-shadow:none;color:#eee}
+.ai-result{border-color:#333}
+.ai-result p{color:#ddd}
+.ai-input-wrap{background:#101010;border-color:#333}
+.ai-form{background:#242424;border-color:#444;box-shadow:none}
+.ai-form:focus-within{border-color:#888;box-shadow:none}
+.ai-form input{color:#eee}
+.ai-form input::placeholder{color:#999}
+.ai-form button{background:#eee;color:#111}
+.ai-history{background:#202020;border-color:#383838;color:#eee}
+.ai-history-item{border-color:#383838}
+.ai-sidebar{background:#181818;border-color:#333;color:#eee}
+.ai-sidebar button,.ai-sidebar a{color:#eee}
+.ai-sidebar button:hover,.ai-sidebar a:hover{background:#303030}
+.ai-sidebar-search{background:#242424;color:#eee;border-color:#444}
+.ai-sidebar-title{color:#999}
+.ai-menu-button{background:#242424;color:#eee;border-color:#444}
 
 </style>
 

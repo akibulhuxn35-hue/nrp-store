@@ -902,6 +902,15 @@ def login_required(fn):
         return fn(*args, **kwargs)
     return wrapper
 
+def ai_login_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not session.get("user"):
+            return redirect(url_for("nrp_ai_login"))
+        return fn(*args, **kwargs)
+    return wrapper
+
+
 def admin_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
@@ -1379,10 +1388,61 @@ def admin_login():
 
 @app.route("/google/callback", methods=["POST"])
 def google_callback():
-    return jsonify({
-        "success": False,
-        "message": "Public Google sign-in is disabled."
-    }), 403
+    token = (request.json or {}).get("credential", "")
+    client_id = os.environ.get("GOOGLE_CLIENT_ID", "")
+
+    if not token or not client_id:
+        return jsonify({"success": False, "message": "Google login is not configured."}), 400
+
+    try:
+        response = requests.get(
+            "https://oauth2.googleapis.com/tokeninfo",
+            params={"id_token": token},
+            timeout=10
+        )
+        if response.status_code != 200:
+            return jsonify({"success": False, "message": "Google token verification failed."}), 401
+
+        info = response.json()
+        if info.get("aud") != client_id:
+            return jsonify({"success": False, "message": "Invalid Google client."}), 401
+        if info.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+            return jsonify({"success": False, "message": "Invalid token issuer."}), 401
+        if str(info.get("email_verified", "")).lower() != "true":
+            return jsonify({"success": False, "message": "Google email is not verified."}), 401
+
+        email = (info.get("email") or "").strip().lower()
+        name = (info.get("name") or email.split("@")[0]).strip()
+        if not email:
+            return jsonify({"success": False, "message": "Google account email is missing."}), 400
+
+        conn = db()
+        user = conn.execute("SELECT * FROM users WHERE lower(email)=?", (email,)).fetchone()
+
+        if not user:
+            password_hash = generate_password_hash(secrets.token_urlsafe(32))
+            conn.execute(
+                "INSERT INTO users(name,email,password,is_admin) VALUES(?,?,?,0)",
+                (name, email, password_hash)
+            )
+            conn.commit()
+            user = conn.execute("SELECT * FROM users WHERE lower(email)=?", (email,)).fetchone()
+
+        session.clear()
+        session["user"] = {
+            "id": user["id"],
+            "name": user["name"],
+            "email": user["email"],
+            "is_admin": bool(user["is_admin"]),
+            "is_delivery": bool(user["is_delivery"]) if "is_delivery" in user.keys() else False
+        }
+        return jsonify({"success": True, "redirect": url_for("nrp_ai_search")})
+
+    except requests.RequestException:
+        return jsonify({"success": False, "message": "Google verification service is unavailable."}), 503
+    except Exception:
+        app.logger.exception("NRP AI Google login failed")
+        return jsonify({"success": False, "message": "Google login could not be completed."}), 500
 
 
 @app.route("/logout")
@@ -3731,8 +3791,18 @@ def nrp_ai_build_preview(results, max_words=130, question="", mode="auto"):
         "sources": sources
     }
 
+@app.route("/nrp-ai/login", methods=["GET"])
+def nrp_ai_login():
+    if session.get("user"):
+        return redirect(url_for("nrp_ai_search"))
+    return render_template(
+        "nrp_ai_login.html",
+        google_client_id=os.environ.get("GOOGLE_CLIENT_ID", "")
+    )
+
+
 @app.route("/nrp-ai", methods=["GET"])
-@login_required
+@ai_login_required
 def nrp_ai_search():
     conversation_id = request.args.get("conversation_id", "").strip()
     if not conversation_id:
@@ -3803,7 +3873,7 @@ def nrp_ai_search():
 
 
 @app.route("/nrp-ai/chat", methods=["POST"])
-@login_required
+@ai_login_required
 def nrp_ai_chat():
     verify_termux_csrf()
 
