@@ -187,7 +187,7 @@ public class MainActivity extends Activity {
                     @Override
                     public void onError(GetCredentialException e) {
                         Toast.makeText(MainActivity.this,
-                            "Google sign-in cancelled or failed. Please try again.",
+                            "Google error: " + e.getClass().getSimpleName() + ": " + e.getMessage(),
                             Toast.LENGTH_LONG).show();
                     }
                 }
