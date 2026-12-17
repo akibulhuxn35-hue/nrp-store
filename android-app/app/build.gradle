@@ -5,15 +5,15 @@ plugins {
 def keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
 
 android {
-    namespace 'com.nrpstore.app'
+namespace 'com.nrpstore.app'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.nrpstore.app.new'
+applicationId 'com.nrpai.assistant'
         minSdk 23
         targetSdk 34
-versionCode 5
-versionName '1.4'
+versionCode 1
+versionName '1.0'
     }
     signingConfigs {
         if (keystorePath) {

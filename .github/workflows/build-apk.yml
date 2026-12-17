@@ -1,4 +1,4 @@
-name: Build NRP STORE APK
+name: Build NRP AI APK
 
 on:
   workflow_dispatch:
@@ -10,7 +10,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,26 +30,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Decode signing key
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          test -n "$ANDROID_KEYSTORE_BASE64"
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nrpstore-release.jks"
-          test -s "$RUNNER_TEMP/nrpstore-release.jks"
+      - name: Build Debug APK
+        run: gradle -p android-app assembleDebug
 
-      - name: Build signed Release APK
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/nrpstore-release.jks
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle -p android-app assembleRelease
-
-      - name: Upload Release APK
+      - name: Upload NRP AI APK
         uses: actions/upload-artifact@v4
         with:
-          name: NRP-STORE-RELEASE-APK
-          path: android-app/app/build/outputs/apk/release/app-release.apk
+          name: NRP-AI-DEBUG-APK
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

@@ -29,7 +29,7 @@ import android.webkit.WebSettings;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
-    private static final String HOME = "https://nrp-store.onrender.com";
+    private static final String HOME = "https://nrp-store.onrender.com/nrp-ai";
     private WebView webView;
     private AppUpdateManager updateManager;
     private ValueCallback<Uri[]> fileCallback;
@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
         } else {
             webView.restoreState(savedInstanceState);
         }
-        updateManager.checkForUpdates();
+        // Disabled for NRP AI; update check removed.
     }
 
 
