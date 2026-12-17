@@ -257,7 +257,7 @@
 .ai-header{background:#181818;border:1px solid #303030;color:#eee}
 .ai-header h2,.ai-assistant-title,.ai-result strong{color:#e8e8e8}
 .ai-header p,.ai-welcome p,.ai-empty,.ai-note{color:#999}
-.ai-logo{background:#252525;color:#fff;border:1px solid #555}
+.ai-logo{background:#252525;border:1px solid #555;overflow:hidden}
 .ai-welcome h2{color:#eee}
 .ai-user{background:#303030;color:#fff}
 .ai-assistant{background:transparent;border:0;box-shadow:none;color:#eee}
@@ -278,6 +278,11 @@
 .ai-sidebar-title{color:#999}
 .ai-menu-button{background:#242424;color:#eee;border-color:#444}
 
+
+.ai-logo img{width:100%;height:100%;object-fit:contain;border-radius:12px}
+.ai-assistant-title{display:flex;align-items:center;gap:9px}
+.ai-assistant-title img{width:27px;height:27px;object-fit:contain;border-radius:7px}
+#nrp-ai-bottom{height:12px}
 </style>
 
 
@@ -312,7 +317,7 @@
     <div class="ai-header">
         <button class="ai-menu-button" type="button"
                 onclick="toggleNrpSidebar(true)" aria-label="Open chat history">☰</button>
-        <div class="ai-logo">✦</div>
+        <div class="ai-logo"><img src="{{ url_for('static', filename='images/nrp-logo.png') }}" alt="NRP AI"></div>
         <div>
             <h2>NRP AI</h2>
             <p>Your AI Assistant</p>
@@ -326,7 +331,7 @@
         {% for chat in history %}
         <div class="ai-user">{{ chat.question }}</div>
         <div class="ai-assistant">
-            <div class="ai-assistant-title">✦ NRP AI</div>
+            <div class="ai-assistant-title"><img src="{{ url_for('static', filename='images/nrp-logo.png') }}" alt=""> NRP AI</div>
             <div class="ai-result">
                 <p style="white-space: pre-wrap;">{{ chat.answer }}</p>
             </div>
@@ -340,6 +345,7 @@
         <p>Ask me anything. I can help with questions, coding, ideas and more.</p>
     </div>
     {% endif %}
+    <div id="nrp-ai-bottom"></div>
 </div>
 
 <div class="ai-input-wrap">
@@ -366,6 +372,11 @@
     </div>
 </div>
 <script>
+window.addEventListener("load", function () {
+    const bottom = document.getElementById("nrp-ai-bottom");
+    if (bottom) bottom.scrollIntoView({ behavior: "instant", block: "end" });
+});
+
 function toggleNrpSidebar(open) {
     document.getElementById("nrp-ai-sidebar").classList.toggle("open", open);
     document.getElementById("nrp-ai-overlay").classList.toggle("show", open);
