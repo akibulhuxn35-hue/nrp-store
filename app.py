@@ -3897,6 +3897,14 @@ def nrp_ai_chat():
         }
         answer = greetings[language]
         source_type = "Greeting"
+    elif any(term in question.lower() for term in ("founder", "who created", "who developed", "who made", "kisne banaya", "kisne banayi", "tumko kisne", "who is the creator", "কোনে বনাইছে", "কোনে তৈয়াৰ")):
+        answers = {
+            "Hindi": "NRP AI ko Akibul Hussain ne create aur develop kiya hai. Woh NRP AI ke Founder hain.",
+            "English": "NRP AI was created and developed by Akibul Hussain, its Founder.",
+            "Assamese": "NRP AI আকিবুল হুছেইনে সৃষ্টি আৰু বিকাশ কৰিছে। তেওঁ NRP AI-ৰ প্ৰতিষ্ঠাপক।"
+        }
+        answer = answers[language]
+        source_type = "About NRP AI"
     else:
         results = nrp_ai_find_knowledge(question, 5)
         preview = nrp_ai_build_preview(results, question=question, mode=answer_mode)
