@@ -30,6 +30,9 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Show Android SHA-1
+        run: gradle -p android-app signingReport
+
       - name: Build Debug APK
         run: gradle -p android-app assembleDebug
 
