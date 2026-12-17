@@ -331,7 +331,6 @@
         {% for chat in history %}
         <div class="ai-user">{{ chat.question }}</div>
         <div class="ai-assistant">
-            <div class="ai-assistant-title"><img src="{{ url_for('static', filename='images/nrp-logo.png') }}" alt=""> NRP AI</div>
             <div class="ai-result">
                 <p style="white-space: pre-wrap;">{{ chat.answer }}</p>
             </div>
