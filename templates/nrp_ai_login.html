@@ -76,7 +76,7 @@ window.handleNativeGoogleToken = sendGoogleToken;
 button.addEventListener("click",function(){
  message.textContent = "";
  if(window.AndroidGoogleSignIn){
-  window.AndroidGoogleSignIn.signIn();
+  window.AndroidGoogleSignIn.signInWithGoogle();
   return;
  }
  {% if google_client_id %}
