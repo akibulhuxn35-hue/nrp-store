@@ -13,6 +13,7 @@ import androidx.credentials.CustomCredential;
 import androidx.credentials.CredentialManagerCallback;
 import androidx.credentials.exceptions.GetCredentialException;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import android.app.Activity;
 import android.content.Intent;
@@ -132,11 +133,10 @@ public class MainActivity extends Activity {
         try {
             CredentialManager credentialManager = CredentialManager.create(this);
 
-            GetGoogleIdOption googleOption =
-                new GetGoogleIdOption.Builder()
-                    .setServerClientId("508864868237-5b7rb77jchgen89fteepkma1i65g7epr.apps.googleusercontent.com")
-                    .setFilterByAuthorizedAccounts(false)
-                    .build();
+            GetSignInWithGoogleOption googleOption =
+                new GetSignInWithGoogleOption.Builder(
+                    "508864868237-5b7rb77jchgen89fteepkma1i65g7epr.apps.googleusercontent.com"
+                ).build();
 
             GetCredentialRequest request =
                 new GetCredentialRequest.Builder()
