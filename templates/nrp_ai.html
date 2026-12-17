@@ -295,42 +295,23 @@
 
 
 
-    {% if not question %}
+    {% if history %}
+    <div class="ai-chat">
+        {% for chat in history %}
+        <div class="ai-user">{{ chat.question }}</div>
+        <div class="ai-assistant">
+            <div class="ai-assistant-title">✦ NRP AI</div>
+            <div class="ai-result">
+                <p style="white-space: pre-wrap;">{{ chat.answer }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
     <div class="ai-welcome">
         <div class="robot">🤖</div>
         <h2>How can I help you today?</h2>
         <p>Ask me anything. I can help with questions, coding, ideas and more.</p>
-    </div>
-    {% else %}
-    <div class="ai-chat">
-
-        <div class="ai-user">{{ question }}</div>
-
-        <div class="ai-assistant">
-            <div class="ai-assistant-title">✦ NRP AI</div>
-
-            {% if answer %}
-            <div class="ai-result">
-                <p style="white-space: pre-wrap;">{{ answer }}</p>
-            </div>
-
-            {% if sources %}
-            <div class="ai-meta">
-                <strong>Learning sources:</strong>
-                {% for source in sources %}
-                    <div>{{ source }}</div>
-                {% endfor %}
-            </div>
-            {% endif %}
-
-            {% else %}
-            <p class="ai-empty">
-                Is question ke liye uploaded learning material mein
-                relevant information nahi mili.
-            </p>
-            {% endif %}
-
-        </div>
     </div>
     {% endif %}
 </div>
