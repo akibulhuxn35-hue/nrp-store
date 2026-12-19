@@ -253,30 +253,35 @@
 }
 
 
-.ai-page{max-width:900px;min-height:100vh;color:#ececec;padding-bottom:130px}
-.ai-header{background:#181818;border:1px solid #303030;color:#eee}
-.ai-header h2,.ai-assistant-title,.ai-result strong{color:#e8e8e8}
-.ai-header p,.ai-welcome p,.ai-empty,.ai-note{color:#999}
-.ai-logo{background:#252525;border:1px solid #555;overflow:hidden}
-.ai-welcome h2{color:#eee}
-.ai-user{background:#303030;color:#fff}
-.ai-assistant{background:transparent;border:0;box-shadow:none;color:#eee}
-.ai-result{border-color:#333}
-.ai-result p{color:#ddd}
-.ai-input-wrap{background:#101010;border-color:#333}
-.ai-form{background:#242424;border-color:#444;box-shadow:none}
-.ai-form:focus-within{border-color:#888;box-shadow:none}
-.ai-form input{color:#eee}
-.ai-form input::placeholder{color:#999}
-.ai-form button{background:#eee;color:#111}
-.ai-history{background:#202020;border-color:#383838;color:#eee}
-.ai-history-item{border-color:#383838}
-.ai-sidebar{background:#181818;border-color:#333;color:#eee}
-.ai-sidebar button,.ai-sidebar a{color:#eee}
-.ai-sidebar button:hover,.ai-sidebar a:hover{background:#303030}
-.ai-sidebar-search{background:#242424;color:#eee;border-color:#444}
-.ai-sidebar-title{color:#999}
-.ai-menu-button{background:#242424;color:#eee;border-color:#444}
+
+.ai-page{max-width:900px;min-height:100vh;color:#202123;padding-bottom:130px}
+.ai-header{background:#fff;border:0;border-bottom:1px solid #eee;border-radius:0;color:#202123}
+.ai-header h2,.ai-assistant-title,.ai-result strong{color:#202123}
+.ai-header p,.ai-welcome p,.ai-empty,.ai-note{color:#777}
+.ai-welcome h2{color:#202123}
+.ai-welcome-logo{width:76px;height:76px;object-fit:contain;margin-bottom:18px}
+.ai-user{background:#f0f0f0;color:#202123}
+.ai-assistant{background:transparent;border:0;box-shadow:none;color:#202123}
+.ai-result{border-color:#eee}
+.ai-result p{color:#202123}
+.ai-input-wrap{background:#fff;border-color:#eee}
+.ai-form{background:#fff;border-color:#ddd;box-shadow:0 2px 10px #0000000a}
+.ai-form:focus-within{border-color:#aaa;box-shadow:0 2px 12px #0000000d}
+.ai-form input{color:#202123}
+.ai-form input::placeholder{color:#888}
+.ai-form button{background:#202123;color:#fff}
+.ai-history{background:#fff;border-color:#eee;color:#202123}
+.ai-history-item{border-color:#eee}
+.ai-sidebar{background:#fff;border-color:#eee;color:#202123}
+.ai-sidebar button,.ai-sidebar a{color:#202123}
+.ai-sidebar button:hover,.ai-sidebar a:hover{background:#f2f2f2}
+.ai-sidebar-search{background:#fff;color:#202123;border-color:#ddd}
+.ai-sidebar-title{color:#777}
+.ai-menu-button{background:transparent;color:#202123;border:0;font-size:0;width:38px;height:38px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px}
+.ai-menu-button::before,.ai-menu-button::after{content:"";display:block;height:2px;background:#202123;border-radius:3px}
+.ai-menu-button::before{width:17px}
+.ai-menu-button::after{width:25px}
+
 
 
 .ai-logo img{width:100%;height:100%;object-fit:contain;border-radius:12px}
@@ -317,7 +322,7 @@
     <div class="ai-header">
         <button class="ai-menu-button" type="button"
                 onclick="toggleNrpSidebar(true)" aria-label="Open chat history">☰</button>
-        <div class="ai-logo"><img src="{{ url_for('static', filename='images/nrp-logo.png') }}" alt="NRP AI"></div>
+
         <div>
             <h2>NRP AI</h2>
             <p>Your AI Assistant</p>
@@ -339,7 +344,7 @@
     </div>
     {% else %}
     <div class="ai-welcome">
-        <div class="robot">🤖</div>
+        <img class="ai-welcome-logo" src="{{ url_for('static', filename='images/nrp-ai-logo.png') }}" alt="NRP AI">
         <h2>How can I help you today?</h2>
         <p>Ask me anything. I can help with questions, coding, ideas and more.</p>
     </div>
